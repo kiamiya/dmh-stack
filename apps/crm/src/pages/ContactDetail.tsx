@@ -671,8 +671,8 @@ export function ContactDetailPage() {
   return (
     <div className="space-y-4 p-6">
       <nav aria-label="Fil d'Ariane" className="flex items-center gap-2 text-sm text-muted-foreground">
-        <Link to="/contacts" className="hover:underline">
-          Contacts
+        <Link to="/" className="hover:underline">
+          Prospects
         </Link>
         <span aria-hidden="true">›</span>
         <span className="font-semibold text-foreground">{fullName}</span>

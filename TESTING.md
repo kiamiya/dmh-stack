@@ -12,34 +12,34 @@
 > Toujours ouvert depuis le test précédent : le vrai envoi d'une invitation
 > équipe (création de compte DMH) — voir `PROGRESS.md`, 2026-10-16.
 
-## Statut : ✅ Journal des étapes d'opportunité — migration 060 appliquée, validé par William le 2026-12-10
+## Statut : 🔄 Accès aux nouvelles fiches depuis la liste Prospects — à valider par William
 
-Fiches contact, entreprise et opportunité : ✅ validées le 2026-12-10.
+Journal des étapes d'opportunité : ✅ validé le 2026-12-10 (migration 060 en production).
 
-Vérifié par Claude en mode démo (`/opportunities/deal-1`) : les passages
-d'étape apparaissent dans l'historique (« Étape initiale : … », « Étape :
-A → B ») avec leur auteur ; une date sans heure (gagnée/perdue) s'affiche
-sans heure. **Migration 060 appliquée sur Supabase le 2026-12-10** (accord
-de William) : seule migration en attente ; vérifié en base : trigger
-`deal_stage_change` actif, RLS activée, 3 policies, table vide.
+Constat de William : un clic sur un contact dans Prospects ouvrait encore
+l'ancien panneau latéral, et le menu n'a pas d'entrée « Contacts ». Corrigé :
+un clic sur un contact (vue liste ou Kanban) ouvre la fiche contact à 3
+zones ; repli sur l'ancien panneau seulement pour un prospect sans contact.
+Fils d'Ariane : « Prospects » (fiche contact) et « Prospects › Entreprises »
+(fiche entreprise) ramènent à la liste. Vérifié par Claude en mode démo.
 
-### Pré-requis
+### Étapes (port 5173, vraie base)
 
-1. Migration 060 appliquée (✅ fait).
-2. CRM local **port 5173** (vraie base), connecté avec `wdm@dmhassocies.com`.
+1. Prospects › onglet Contacts › cliquer sur Julien Fontaine → fiche contact à
+   3 zones (plus le panneau latéral).
+2. Fil d'Ariane « Prospects » → retour à la liste.
+3. Même chose en vue Kanban.
+4. Onglet Entreprises › une entreprise › fil d'Ariane → retour sur l'onglet
+   Entreprises.
 
-### Étapes
+### Pas modifié
 
-1. Ouvrir une opportunité de **Client A** (en créer une de test si besoin).
-2. Zone 1 › Pipeline : changer l'étape.
-3. Zone 2 : un événement « Étape : ancienne → nouvelle » apparaît en tête,
-   avec « William … » comme origine.
-4. Changer encore d'étape → un 2e événement.
-
-### Résultat attendu vs constaté
+Tableau de bord (top scores, activité, stagnants) et recherche rapide ouvrent
+encore l'ancien panneau prospect : ils n'ont que l'identifiant du prospect et
+affichent l'entreprise. À reprendre si tu veux un comportement uniforme.
 
 | Point | Attendu | Constaté |
 |---|---|---|
-| Changement d'étape | Événement « Étape : A → B » immédiat | |
-| Origine | Ton nom (changement manuel) | |
-| Opportunités existantes | Pas d'historique d'étape antérieur à la migration (normal) | |
+| Clic contact (liste) | Fiche contact 3 zones | |
+| Clic contact (Kanban) | Fiche contact 3 zones | |
+| Fils d'Ariane | Retour à Prospects | |

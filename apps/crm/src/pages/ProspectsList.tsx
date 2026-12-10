@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { openProspectLinkState } from "../lib/navigation";
+import { prospectRecordLink } from "../lib/navigation";
 import {
   createColumnHelper,
   flexRender,
@@ -346,11 +346,7 @@ export function ProspectsListPage() {
         id: "contact",
         header: "Contact",
         cell: ({ row }) => (
-          <Link
-            to={`/prospects/${row.original.id}`}
-            state={openProspectLinkState(location)}
-            className="flex flex-col"
-          >
+          <Link {...prospectRecordLink(row.original, location)} className="flex flex-col">
             <span className="font-medium text-foreground hover:underline">{row.getValue<string>("contact").trim() || "—"}</span>
             <span className="text-xs text-muted-foreground">{row.original.contacts?.job_title ?? "—"}</span>
           </Link>

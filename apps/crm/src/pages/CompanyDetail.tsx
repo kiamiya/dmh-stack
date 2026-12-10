@@ -624,8 +624,8 @@ export function CompanyDetailPage() {
     <div className="space-y-4 p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <nav aria-label="Fil d'Ariane" className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Link to="/companies" className="hover:underline">
-            Entreprises
+          <Link to="/?view=companies" className="hover:underline">
+            Prospects › Entreprises
           </Link>
           <span aria-hidden="true">›</span>
           <span className="font-semibold text-foreground">{company.name}</span>

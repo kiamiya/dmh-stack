@@ -6,7 +6,7 @@ import { Badge } from "./ui/badge";
 import { formatScore, getScoreColor } from "../lib/score";
 import { formatRelativeTime } from "../lib/relativeTime";
 import { isStagnant } from "../lib/stagnation";
-import { openProspectLinkState } from "../lib/navigation";
+import { prospectRecordLink } from "../lib/navigation";
 import type { ProspectListRow } from "../services/prospects";
 
 export interface ProspectCardProps {
@@ -32,8 +32,7 @@ export function ProspectCard({ prospect, dragHandleProps }: ProspectCardProps) {
         <Avatar name={companyName} size="sm" />
         <div className="min-w-0 flex-1">
           <Link
-            to={`/prospects/${prospect.id}`}
-            state={openProspectLinkState(location)}
+            {...prospectRecordLink(prospect, location)}
             onClick={(e) => e.stopPropagation()}
             className="block truncate text-sm font-medium text-foreground hover:underline"
             title={companyName}
