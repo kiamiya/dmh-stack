@@ -30,6 +30,14 @@ peut lier un contact, une entreprise et une opportunité à la même tâche ;
 choisir un deuxième contact remplace le premier. Depuis une fiche, les
 pastilles sont déjà remplies.
 
+**Correctif contraste (retour de William)** : le menu « Type d'objet » avait
+un fond transparent ; sous Windows sa liste s'ouvrait sur fond blanc avec un
+texte clair (illisible en thème sombre). Il a maintenant le même fond que les
+autres menus. L'élément surligné dans les listes avec recherche (fiches,
+mais aussi les autres fenêtres qui utilisent cette liste) est désormais
+teinté corail au lieu d'un gris presque invisible en thème sombre. Vérifié en
+thème sombre et clair.
+
 Vérifié par Claude en mode démo : Contacts → liste des 4 contacts avec leur
 entreprise ; choix de Marc Petit, puis Opportunités → choix d'une opportunité :
 deux pastilles.

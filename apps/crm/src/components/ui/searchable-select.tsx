@@ -68,7 +68,7 @@ export function SearchableSelect({ value, onChange, options, placeholder = "Sél
                   setOpen(false);
                   setQuery("");
                 }}
-                className="cursor-pointer rounded-md px-3 py-1.5 text-sm text-foreground data-[selected=true]:bg-secondary"
+                className="cursor-pointer rounded-md px-3 py-1.5 text-sm text-foreground data-[selected=true]:bg-brand/15 data-[selected=true]:text-foreground"
               >
                 {opt.label}
               </Command.Item>
