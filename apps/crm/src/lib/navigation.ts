@@ -11,14 +11,19 @@ export function openProspectLinkState(currentLocation: Location) {
 }
 
 /**
- * Refonte « objets » (2026-12-10) : depuis la liste Prospects, un prospect
- * s'ouvre sur la fiche contact à 3 zones. Repli sur l'ancien panneau latéral
- * seulement si le prospect n'est rattaché à aucun contact.
+ * Refonte « objets » (2026-12-10) : un prospect s'ouvre sur une fiche à 3
+ * zones — fiche contact par défaut, fiche entreprise quand le lien affiche le
+ * nom de l'entreprise (tableau de bord). Repli sur l'autre fiche, puis sur
+ * l'ancien panneau latéral si le prospect n'est rattaché à rien.
  */
 export function prospectRecordLink(
-  prospect: { id: string; contact_id: string | null },
+  prospect: { id: string; contact_id: string | null; company_id?: string | null },
   currentLocation: Location,
+  prefer: "contact" | "company" = "contact",
 ): { to: string; state?: { backgroundLocation: Location } } {
-  if (prospect.contact_id) return { to: `/contacts/${prospect.contact_id}` };
+  const contact = prospect.contact_id ? `/contacts/${prospect.contact_id}` : null;
+  const company = prospect.company_id ? `/companies/${prospect.company_id}` : null;
+  const to = prefer === "company" ? (company ?? contact) : (contact ?? company);
+  if (to) return { to };
   return { to: `/prospects/${prospect.id}`, state: openProspectLinkState(currentLocation) };
 }

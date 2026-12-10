@@ -6,7 +6,7 @@ import { useProspects } from "../hooks/useProspects";
 import { useContacts } from "../hooks/useContacts";
 import { useCompanies } from "../hooks/useCompanies";
 import { filterPaletteCompanies, filterPaletteContacts, filterPaletteProspects } from "../lib/commandPalette";
-import { openProspectLinkState } from "../lib/navigation";
+import { prospectRecordLink } from "../lib/navigation";
 import { ALL_PROSPECT_STATUSES, getStatusLabel } from "../lib/status";
 import { updateProspectStatus } from "../services/prospects";
 import { useToast } from "./ui/toast";
@@ -52,9 +52,10 @@ export function CommandPalette({ open, onOpenChange, query, onQueryChange }: Com
     close();
   }
 
-  function goToProspect(id: string) {
-    // Ouvre en panneau latéral (background-location, voir App.tsx) plutôt qu'en navigation plein écran.
-    navigate(`/prospects/${id}`, { state: openProspectLinkState(location) });
+  /** Refonte « objets » : ouvre la fiche à 3 zones (contact ou entreprise) ; ancien panneau seulement sans rattachement. */
+  function goToProspect(prospect: ProspectListRow, prefer: "contact" | "company" = "contact") {
+    const { to, state } = prospectRecordLink(prospect, location, prefer);
+    navigate(to, state ? { state } : undefined);
     close();
   }
 
@@ -150,9 +151,14 @@ export function CommandPalette({ open, onOpenChange, query, onQueryChange }: Com
           </div>
           <Command.List className="max-h-80 overflow-y-auto p-2">
             <Command.Group heading="Actions" className="mb-1 px-2 text-xs font-medium text-muted-foreground">
-              <Command.Item className={ITEM_CLASS} onSelect={() => goToProspect(activeProspect.id)}>
-                Voir la fiche
+              <Command.Item className={ITEM_CLASS} onSelect={() => goToProspect(activeProspect)}>
+                Voir la fiche contact
               </Command.Item>
+              {activeProspect.company_id && (
+                <Command.Item className={ITEM_CLASS} onSelect={() => goToProspect(activeProspect, "company")}>
+                  Voir la fiche entreprise
+                </Command.Item>
+              )}
             </Command.Group>
             <Command.Group heading="Changer le statut" className="mt-2 px-2 text-xs font-medium text-muted-foreground">
               {ALL_PROSPECT_STATUSES.map((status) => (

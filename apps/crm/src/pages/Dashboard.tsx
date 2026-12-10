@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import type { Dashboard } from "@dmh/types";
-import { openProspectLinkState } from "../lib/navigation";
+import { prospectRecordLink } from "../lib/navigation";
 import { Badge } from "../components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
 import { Skeleton } from "../components/ui/skeleton";
@@ -124,6 +124,10 @@ export function DashboardPage() {
   const statusCounts = useMemo(() => computeStatusCounts(prospects), [prospects]);
   const funnel = useMemo(() => computeFunnelFromHistory(history), [history]);
   const topScores = useMemo(() => topProspectsByScore(prospects, 5), [prospects]);
+  /** Refonte « objets » : les liens du tableau de bord (nom d'entreprise) ouvrent la fiche entreprise à 3 zones. */
+  const prospectById = useMemo(() => new Map(prospects.map((p) => [p.id, p])), [prospects]);
+  const recordLink = (prospectId: string) =>
+    prospectRecordLink(prospectById.get(prospectId) ?? { id: prospectId, contact_id: null }, location, "company");
   const weeklyNewProspects = useMemo(
     () => computeWeeklyCounts(prospects.map((p) => p.created_at), 8, now),
     [prospects, now],
@@ -342,7 +346,7 @@ export function DashboardPage() {
               {topScores.map((p, i) => (
                 <div key={p.id} className="flex items-center gap-2 text-sm">
                   <span className="w-4 text-muted-foreground">{i + 1}.</span>
-                  <Link to={`/prospects/${p.id}`} state={openProspectLinkState(location)} className="flex-1 truncate text-foreground hover:underline">
+                  <Link {...recordLink(p.id)} className="flex-1 truncate text-foreground hover:underline">
                     {p.companyName}
                   </Link>
                   <Badge variant={getScoreColor(p.score)}>{formatScore(p.score)}</Badge>
@@ -446,7 +450,7 @@ export function DashboardPage() {
                     {group.events.map((e) => (
                       <div key={e.id} className="border-t border-border pt-2 text-sm first:border-0 first:pt-0">
                         <div className="flex items-center justify-between">
-                          <Link to={`/prospects/${e.prospectId}`} state={openProspectLinkState(location)} className="font-medium text-foreground hover:underline">
+                          <Link {...recordLink(e.prospectId)} className="font-medium text-foreground hover:underline">
                             {e.companyName}
                           </Link>
                           <span className="text-xs text-muted-foreground">{formatRelativeTime(e.timestamp)}</span>
@@ -475,7 +479,7 @@ export function DashboardPage() {
               )}
               {stagnantProspects.map((p) => (
                 <div key={p.id} className="flex items-center justify-between border-t border-border pt-2 text-sm first:border-0 first:pt-0">
-                  <Link to={`/prospects/${p.id}`} state={openProspectLinkState(location)} className="truncate text-foreground hover:underline">
+                  <Link {...recordLink(p.id)} className="truncate text-foreground hover:underline">
                     {p.companies?.name ?? "—"}
                   </Link>
                   <Badge variant="yellow">Aucune activité {formatRelativeTime(p.last_activity_at)}</Badge>

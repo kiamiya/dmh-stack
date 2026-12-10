@@ -15,4 +15,13 @@ describe("prospectRecordLink", () => {
       state: openProspectLinkState(here),
     });
   });
+
+  it("préférence entreprise : fiche entreprise, repli sur le contact", () => {
+    expect(prospectRecordLink({ id: "p1", contact_id: "c1", company_id: "co1" }, here, "company")).toEqual({ to: "/companies/co1" });
+    expect(prospectRecordLink({ id: "p1", contact_id: "c1", company_id: null }, here, "company")).toEqual({ to: "/contacts/c1" });
+  });
+
+  it("sans contact mais avec entreprise : fiche entreprise", () => {
+    expect(prospectRecordLink({ id: "p1", contact_id: null, company_id: "co1" }, here)).toEqual({ to: "/companies/co1" });
+  });
 });
