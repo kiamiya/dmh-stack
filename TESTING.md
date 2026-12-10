@@ -12,21 +12,20 @@
 > Toujours ouvert depuis le test précédent : le vrai envoi d'une invitation
 > équipe (création de compte DMH) — voir `PROGRESS.md`, 2026-10-16.
 
-## Statut : 🔄 Journal des étapes d'opportunité — migration 060 à appliquer, puis à valider par William
+## Statut : 🔄 Journal des étapes d'opportunité — migration 060 appliquée, à valider par William
 
 Fiches contact, entreprise et opportunité : ✅ validées le 2026-12-10.
 
 Vérifié par Claude en mode démo (`/opportunities/deal-1`) : les passages
 d'étape apparaissent dans l'historique (« Étape initiale : … », « Étape :
 A → B ») avec leur auteur ; une date sans heure (gagnée/perdue) s'affiche
-sans heure. **La migration n'est pas appliquée sur la vraie base** : tant
-qu'elle ne l'est pas, la fiche fonctionne mais sans passages d'étape.
+sans heure. **Migration 060 appliquée sur Supabase le 2026-12-10** (accord
+de William) : seule migration en attente ; vérifié en base : trigger
+`deal_stage_change` actif, RLS activée, 3 policies, table vide.
 
 ### Pré-requis
 
-1. 👤 Accord de William pour appliquer `supabase/migrations/060_deal_stage_history.sql`
-   sur le projet Supabase réel (`supabase db push`, jamais `config push`).
-   Elle crée une table + un trigger, ne modifie aucune donnée existante.
+1. Migration 060 appliquée (✅ fait).
 2. CRM local **port 5173** (vraie base), connecté avec `wdm@dmhassocies.com`.
 
 ### Étapes
