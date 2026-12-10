@@ -12,7 +12,7 @@
 > Toujours ouvert depuis le test précédent : le vrai envoi d'une invitation
 > équipe (création de compte DMH) — voir `PROGRESS.md`, 2026-10-16.
 
-## Statut : 🔄 Journal des étapes d'opportunité — migration 060 appliquée, à valider par William
+## Statut : ✅ Journal des étapes d'opportunité — migration 060 appliquée, validé par William le 2026-12-10
 
 Fiches contact, entreprise et opportunité : ✅ validées le 2026-12-10.
 
