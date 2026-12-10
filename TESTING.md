@@ -12,7 +12,7 @@
 > Toujours ouvert depuis le test précédent : le vrai envoi d'une invitation
 > équipe (création de compte DMH) — voir `PROGRESS.md`, 2026-10-16.
 
-## Statut : 🔄 Champ « Lié à » en deux menus — à valider par William
+## Statut : ✅ Champ « Lié à » en deux menus (+ contraste) — validé par William le 2026-12-11
 
 Tâches liées aux objets, file de tâches, sélection et suppression : ✅ validés
 le 2026-12-10.
