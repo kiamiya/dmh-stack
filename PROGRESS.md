@@ -3229,3 +3229,10 @@ Inventaire de tout `apps/crm/src` : l'ancien style était presque entièrement p
 - Aucun compte de connexion (portail client) créé pour eux, aucune donnée (entreprises, prospects) rattachée. Ils apparaissent dans le sélecteur « Tous les clients » du CRM.
 - **Données fictives ajoutées** (même jour, script jetable supprimé) : 5 entreprises + 5 contacts (lien principal `contact_companies`) + 5 prospects par client, tous suffixés « (test) », e-mails en `@exemple.test`, notes « Donnée de test fictive ». Statuts variés — Client A : prêt, en séquence, a répondu, RDV pris, pas intéressé ; Client B : prêt, en séquence, qualifié, proposition envoyée, gagné.
 - ⚠️ **Les 3 règles « Pipeline » auto-créées pour tout nouveau client (migration 052 : Pappers → Dropcontact + score IA → messages) ont été désactivées pour Client A et Client B** avant l'insertion, pour ne pas lancer de vrais appels API payants sur des entreprises fictives. Réactivables depuis Automatisations si on veut tester le pipeline sur ces clients.
+
+## 2026-12-10 (suite) — Nouveau chantier (décision William) : CRM orienté « objets », préalable à l'ERP
+
+- Vision : le CRM deviendra un ERP ; on commence par refondre le CRM autour d'**objets** (contact, entreprise, opportunité… puis factures, projets) partageant une même fiche en **3 zones** : (1) propriétés de l'objet avec leur origine (manuelle, enrichie, automatique, calculée), (2) historique unifié (e-mails, appels, réunions, tâches, séquences, changements de statut, enrichissements), (3) associations avec les autres objets. Référence : fiche contact HubSpot.
+- Hors du tableau S1-S8 / S38+ : chantier décidé par William.
+- Fait : maquette « Fiche contact — 3 zones » ajoutée à l'artifact Claude Design « Refonte CRM — DA Closento » (données du mode démo : Sophie Lambert).
+- **Point de reprise** : retours de William sur la maquette, puis modèle de fiche commun dans le code (Contact d'abord), puis chronologie unifiée côté base.
