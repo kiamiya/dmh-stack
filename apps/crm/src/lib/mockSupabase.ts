@@ -38,8 +38,46 @@ function findClient(id: string) {
   return mockClients.find((c) => c.id === id) ?? null;
 }
 
+/** Contacts à plat, rattachés à l'entreprise et au client de leur prospect (le mode démo n'a qu'un client). */
+function contactRows() {
+  return mockContacts.map((c) => {
+    const prospect = mockProspects.find((p) => p.contact_id === c.id);
+    const company = prospect ? findCompany(prospect.company_id) : null;
+    return {
+      ...c,
+      client_id: prospect?.client_id ?? mockClients[0]!.id,
+      company_id: company?.id ?? null,
+      phone: null,
+      data_source: "pharow",
+      legal_basis: null,
+      company_list_id: null,
+      companies: company ? { id: company.id, name: company.name } : null,
+    };
+  });
+}
+function companyRows() {
+  return mockCompanies.map((c) => ({ ...c, client_id: mockClients[0]!.id, parent_company_id: null, contact_list_id: null, updated_at: null }));
+}
+function contactCompanyRows() {
+  return mockProspects.map((p) => {
+    const company = findCompany(p.company_id);
+    const contact = findContact(p.contact_id);
+    return {
+      id: `cc-${p.contact_id}-${p.company_id}`,
+      client_id: p.client_id,
+      contact_id: p.contact_id,
+      company_id: p.company_id,
+      is_primary: true,
+      role: null,
+      companies: company ? { id: company.id, name: company.name } : null,
+      contacts: contact ? { id: contact.id, first_name: contact.first_name, last_name: contact.last_name } : null,
+    };
+  });
+}
+
 class MockQuery<T> implements PromiseLike<{ data: T | null; error: { message: string } | null }> {
   private eqFilters: Array<[string, string]> = [];
+  private inFilters: Array<[string, string[]]> = [];
   private mode: "list" | "single" | "maybeSingle" = "list";
   private updatePatch: Record<string, unknown> | null = null;
   private insertPayload: Record<string, unknown> | null = null;
@@ -71,6 +109,11 @@ class MockQuery<T> implements PromiseLike<{ data: T | null; error: { message: st
     return this;
   }
 
+  in(column: string, values: string[]) {
+    this.inFilters.push([column, values]);
+    return this;
+  }
+
   single() {
     this.mode = "single";
     return this;
@@ -94,7 +137,10 @@ class MockQuery<T> implements PromiseLike<{ data: T | null; error: { message: st
     if (this.table === "messages_generated") return this.executeMessagesSelect();
     if (this.table === "interactions") return this.executeInteractionsSelect();
     if (this.table === "staff_members") return this.executeStaffSelect();
-    if (this.table === "prospect_status_history") return { data: mockStatusHistory.slice(), error: null };
+    if (this.table === "prospect_status_history") return { data: this.applyFilters(mockStatusHistory.slice()), error: null };
+    if (this.table === "contacts") return this.asResult(this.applyFilters(contactRows()), "Contact");
+    if (this.table === "companies") return this.asResult(this.applyFilters(companyRows()), "Entreprise");
+    if (this.table === "contact_companies") return this.asResult(this.applyFilters(contactCompanyRows()), "Relation");
     if (this.table === "deals") return this.executeDealsSelect();
 
     return { data: this.mode === "list" ? [] : null, error: null };
@@ -110,10 +156,24 @@ class MockQuery<T> implements PromiseLike<{ data: T | null; error: { message: st
     return { data: null, error: { message: `insert non supporté pour ${this.table} (mock)` } };
   }
 
+  /** Applique les filtres .eq()/.in() sur des lignes à plat (fiche contact en mode démo, refonte « objets »). */
+  private applyFilters<R>(rows: R[]): R[] {
+    const value = (row: R, col: string) => (row as Record<string, unknown>)[col];
+    return rows.filter(
+      (row) =>
+        this.eqFilters.every(([col, v]) => value(row, col) === v) &&
+        this.inFilters.every(([col, vs]) => vs.includes(value(row, col) as string)),
+    );
+  }
+
+  private asResult<R>(rows: R[], label: string): { data: unknown; error: { message: string } | null } {
+    if (this.mode === "single") return { data: rows[0] ?? null, error: rows[0] ? null : { message: `${label} introuvable (mock)` } };
+    if (this.mode === "maybeSingle") return { data: rows[0] ?? null, error: null };
+    return { data: rows, error: null };
+  }
+
   private executeInteractionsSelect() {
-    let rows = mockInteractions.slice();
-    const prospectFilter = this.eqFilters.find(([col]) => col === "prospect_id");
-    if (prospectFilter) rows = rows.filter((i) => i.prospect_id === prospectFilter[1]);
+    let rows = this.applyFilters(mockInteractions.slice());
     rows.sort((a, b) => b.occurred_at.localeCompare(a.occurred_at));
     return { data: rows, error: null };
   }
@@ -171,6 +231,8 @@ class MockQuery<T> implements PromiseLike<{ data: T | null; error: { message: st
       client_id: p.client_id,
       status: p.status,
       assigned_to: p.assigned_to,
+      contact_id: p.contact_id,
+      company_id: p.company_id,
       last_activity_at: p.last_activity_at,
       created_at: p.created_at,
       companies: findCompany(p.company_id),

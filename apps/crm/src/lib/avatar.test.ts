@@ -4,6 +4,8 @@ import { getAvatarColor, getInitials } from "./avatar";
 describe("getInitials", () => {
   it("prend la première et la dernière lettre pour un nom composé", () => {
     expect(getInitials("Frédéric Vaysse")).toBe("FV");
+    expect(getInitials("Sophie Lambert (démo)")).toBe("SL");
+    expect(getInitials("(démo)")).toBe("(D");
   });
 
   it("prend les 2 premières lettres pour un mot unique", () => {
