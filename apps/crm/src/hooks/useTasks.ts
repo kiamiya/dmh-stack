@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { TaskStatus } from "@dmh/types";
 import { supabase } from "../lib/supabase";
-import { createTask, listTasks, updateTask, updateTaskStatus } from "../services/tasks";
+import { createTask, deleteTasks, listTasks, updateTask, updateTaskStatus } from "../services/tasks";
 import type { TaskInsert, TaskRow, TaskUpdate } from "../services/tasks";
 
 const TASKS_CHANGED_EVENT = "dmh:tasks-changed";
@@ -50,5 +50,12 @@ export function useTasks() {
     await load();
   }
 
-  return { tasks, loading, error, create, changeStatus, update, reload: load };
+  async function remove(ids: string[]): Promise<number> {
+    const deleted = await deleteTasks(supabase, ids);
+    await load();
+    notifyTasksChanged();
+    return deleted;
+  }
+
+  return { tasks, loading, error, create, changeStatus, update, remove, reload: load };
 }

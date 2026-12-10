@@ -196,6 +196,7 @@ class MockQuery<T> implements PromiseLike<{ data: T | null; error: { message: st
   private mode: "list" | "single" | "maybeSingle" = "list";
   private updatePatch: Record<string, unknown> | null = null;
   private insertPayload: Record<string, unknown> | null = null;
+  private deleting = false;
 
   constructor(
     private table: string,
@@ -239,6 +240,11 @@ class MockQuery<T> implements PromiseLike<{ data: T | null; error: { message: st
     return this;
   }
 
+  delete() {
+    this.deleting = true;
+    return this;
+  }
+
   update(patch: Record<string, unknown>) {
     this.updatePatch = patch;
     return this;
@@ -247,6 +253,7 @@ class MockQuery<T> implements PromiseLike<{ data: T | null; error: { message: st
   private execute(): { data: unknown; error: { message: string } | null } {
     if (this.insertPayload) return this.executeInsert();
     if (this.updatePatch) return this.executeUpdate();
+    if (this.deleting) return this.executeDelete();
 
     if (this.table === "prospects") return this.executeProspectsSelect();
     if (this.table === "messages_generated") return this.executeMessagesSelect();
@@ -325,6 +332,16 @@ class MockQuery<T> implements PromiseLike<{ data: T | null; error: { message: st
   private executeDealsSelect() {
     const rows = this.applyFilters(dealRows()).sort((a, b) => (b.signed_at ?? "").localeCompare(a.signed_at ?? ""));
     return this.asResult(rows, "Opportunité");
+  }
+
+  private executeDelete(): { data: unknown; error: { message: string } | null } {
+    if (this.table !== "tasks") return { data: null, error: { message: `delete non supporté pour ${this.table} (mock)` } };
+    const doomed = this.applyFilters(mockTasks.slice());
+    if (doomed.length === 0 && this.eqFilters.length === 0 && this.inFilters.length === 0) {
+      return { data: null, error: { message: "delete sans filtre (mock)" } };
+    }
+    for (const t of doomed) mockTasks.splice(mockTasks.indexOf(t), 1);
+    return { data: doomed.map((t) => ({ id: t.id })), error: null };
   }
 
   private executeUpdate(): { data: unknown; error: { message: string } | null } {

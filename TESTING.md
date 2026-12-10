@@ -36,10 +36,19 @@ Changement (maquette validée le 2026-12-10) :
   s'affiche avec le bandeau au-dessus de la page Tâches. La file survit à un
   rechargement de page (même onglet).
 
+- **Retour de William (même jour) — sélection et suppression** : une case à
+  cocher par tâche dans la liste (et une case « tout » dans l'en-tête, qui ne
+  coche que les tâches affichées par la vue/les filtres) ; dès qu'une tâche est
+  cochée, une barre « n tâches sélectionnées · Supprimer · Désélectionner »
+  apparaît ; « Supprimer » ouvre une confirmation qui liste les tâches et
+  prévient que la suppression est définitive. Changer de vue retire de la
+  sélection les tâches qui ne sont plus affichées.
+
 Vérifié par Claude en mode démo (5 tâches de démo ajoutées au mock) : file
 démarrée, tâche sans lien → page Tâches, Suivante → fiche contact, Terminer →
 fiche opportunité (2 / 4, compteur du menu mis à jour), Replanifier → tâche
-suivante, Quitter → bandeau retiré.
+suivante, Quitter → bandeau retiré ; 2 tâches cochées (case d'en-tête
+partielle), confirmation, « 2 tâches supprimées. », 3 restantes.
 
 ### Étapes (port 5173, vraie base)
 
@@ -59,6 +68,12 @@ suivante, Quitter → bandeau retiré.
 9. **Quitter la file ✕** : le bandeau disparaît.
 10. Page Tâches : cliquer sur le titre d'une tâche du milieu de la liste → la
     file démarre à cette tâche.
+11. **Sélection** : créer 2 tâches de test, les cocher → barre « 2 tâches
+    sélectionnées ». Cocher la case d'en-tête → toutes les tâches affichées.
+    Changer d'onglet de vue → seules les tâches encore affichées restent cochées.
+12. **Supprimer** : décocher tout, recocher les 2 tâches de test, « Supprimer »
+    → la confirmation liste leurs titres ; « Supprimer définitivement » →
+    message « 2 tâches supprimées. », elles disparaissent de la liste.
 
 ### Résultat attendu vs constaté
 
@@ -68,3 +83,4 @@ suivante, Quitter → bandeau retiré.
 | 3 | Type de fiche visible dans la liste | |
 | 4-7 | La file ouvre les bonnes fiches, Terminer/Replanifier enregistrent | |
 | 8-10 | Bandeau persistant, Quitter, démarrage depuis une tâche | |
+| 11-12 | Sélection limitée aux tâches affichées, suppression confirmée | |

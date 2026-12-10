@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTasks } from "../hooks/useTasks";
 import { useStaffMembers } from "../hooks/useStaffMembers";
@@ -18,6 +18,7 @@ import { PageHeader } from "../components/ui/page-header";
 import { ALL_TASK_STATUSES, getTaskStatusColor, getTaskStatusLabel } from "../lib/taskStatus";
 import { LINKED_OBJECT_KIND_LABELS, buildTaskQueue, taskLinkedObjects } from "../lib/taskQueue";
 import { EMPTY_TASK_FILTERS, filterTasks } from "../lib/taskFilters";
+import { deletionMessage, pruneSelection, selectAllState, toggleAllSelected, toggleSelected } from "../lib/taskSelection";
 import type { TaskFilters, TaskPreset } from "../lib/taskFilters";
 import {
   createSavedView,
@@ -65,7 +66,7 @@ const SYSTEM_TABS: Array<{ id: string; label: string; preset: TaskPreset }> = [
 ];
 
 export function TasksPage() {
-  const { tasks, loading, error, create, changeStatus, update } = useTasks();
+  const { tasks, loading, error, create, changeStatus, update, remove } = useTasks();
   const staff = useStaffMembers();
   const { session } = useSession();
   const currentStaffId = session?.user.id && staff.some((s) => s.id === session.user.id) ? session.user.id : null;
@@ -128,6 +129,35 @@ export function TasksPage() {
 
   /** File "à dépiler" (CR du 11/09/2026) : tâches non terminées de la vue active, échéance la plus proche d'abord (celles sans échéance en dernier). */
   const focusQueue = useMemo(() => buildTaskQueue(filteredTasks), [filteredTasks]);
+
+  /** Sélection multiple (suppression groupée) : limitée aux tâches visibles de la vue. */
+  const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(new Set());
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const visibleIds = useMemo(() => filteredTasks.map((t) => t.id), [filteredTasks]);
+  useEffect(() => setSelectedIds((s) => pruneSelection(s, visibleIds)), [visibleIds]);
+  const allState = selectAllState(selectedIds, visibleIds);
+  const selectAllRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (selectAllRef.current) selectAllRef.current.indeterminate = allState === "some";
+  }, [allState]);
+  const selectedTasks = filteredTasks.filter((t) => selectedIds.has(t.id));
+
+  async function handleDeleteSelected() {
+    const ids = selectedTasks.map((t) => t.id);
+    setDeleting(true);
+    try {
+      const deleted = await remove(ids);
+      const msg = deletionMessage(ids.length, deleted);
+      toast(msg.text, msg.ok ? "success" : "destructive");
+      setSelectedIds(new Set());
+      setConfirmDeleteOpen(false);
+    } catch (err) {
+      toast((err as Error).message, "destructive");
+    } finally {
+      setDeleting(false);
+    }
+  }
 
   const staffLoad = useMemo(
     () =>
@@ -382,10 +412,35 @@ export function TasksPage() {
         <TaskCalendarView tasks={filteredTasks} onSelectTask={setEditingTask} />
       )}
 
+      {!loading && !error && view === "list" && selectedTasks.length > 0 && (
+        <div role="toolbar" aria-label="Actions sur la sélection" className="flex flex-wrap items-center gap-3 rounded-md border border-border bg-secondary/40 p-3 text-sm">
+          <span className="font-medium text-foreground">
+            {selectedTasks.length} tâche{selectedTasks.length > 1 ? "s" : ""} sélectionnée{selectedTasks.length > 1 ? "s" : ""}
+          </span>
+          <Button size="sm" variant="outline" onClick={() => setConfirmDeleteOpen(true)} className="border-destructive/50 text-destructive hover:bg-destructive/10">
+            Supprimer
+          </Button>
+          <Button size="sm" variant="ghost" onClick={() => setSelectedIds(new Set())}>
+            Désélectionner
+          </Button>
+        </div>
+      )}
+
       {!loading && !error && view === "list" && (
         <Table>
           <TableHeader>
             <TableRow>
+              <TableHead className="w-8">
+                <input
+                  ref={selectAllRef}
+                  type="checkbox"
+                  aria-label="Sélectionner toutes les tâches affichées"
+                  checked={allState === "all"}
+                  disabled={visibleIds.length === 0}
+                  onChange={() => setSelectedIds((s) => toggleAllSelected(s, visibleIds))}
+                  className="h-4 w-4 cursor-pointer accent-[hsl(var(--brand))]"
+                />
+              </TableHead>
               <TableHead>Titre</TableHead>
               {columnVisibility.type !== false && <TableHead>Type</TableHead>}
               {columnVisibility.dueDate !== false && <TableHead>Échéance</TableHead>}
@@ -398,7 +453,16 @@ export function TasksPage() {
           </TableHeader>
           <TableBody>
             {filteredTasks.map((t) => (
-              <TableRow key={t.id}>
+              <TableRow key={t.id} data-state={selectedIds.has(t.id) ? "selected" : undefined} className={selectedIds.has(t.id) ? "bg-brand/5" : undefined}>
+                <TableCell className="w-8">
+                  <input
+                    type="checkbox"
+                    aria-label={`Sélectionner la tâche ${t.title}`}
+                    checked={selectedIds.has(t.id)}
+                    onChange={() => setSelectedIds((s) => toggleSelected(s, t.id))}
+                    className="h-4 w-4 cursor-pointer accent-[hsl(var(--brand))]"
+                  />
+                </TableCell>
                 <TableCell className="font-medium text-foreground">
                   <div className="flex items-center gap-2">
                     <button type="button" onClick={() => openTask(t)} className="text-left hover:underline" title="Ouvrir la fiche liée avec le bandeau de file">
@@ -468,7 +532,7 @@ export function TasksPage() {
             ))}
             {filteredTasks.length === 0 && (
               <TableRow>
-                <TableCell colSpan={2 + Object.keys(TASK_COLUMN_LABELS).filter((id) => columnVisibility[id] !== false).length} className="text-center text-muted-foreground">
+                <TableCell colSpan={3 + Object.keys(TASK_COLUMN_LABELS).filter((id) => columnVisibility[id] !== false).length} className="text-center text-muted-foreground">
                   Aucune tâche.
                 </TableCell>
               </TableRow>
@@ -477,6 +541,30 @@ export function TasksPage() {
         </Table>
       )}
 
+      <Dialog open={confirmDeleteOpen} onOpenChange={(open) => !deleting && setConfirmDeleteOpen(open)}>
+        <DialogHeader>
+          <DialogTitle>
+            Supprimer {selectedTasks.length} tâche{selectedTasks.length > 1 ? "s" : ""} ?
+          </DialogTitle>
+        </DialogHeader>
+        <DialogContent>
+          <p className="text-sm text-muted-foreground">Suppression définitive : les tâches ne pourront pas être récupérées.</p>
+          <ul className="mt-3 list-disc space-y-1 pl-5 text-sm">
+            {selectedTasks.slice(0, 5).map((t) => (
+              <li key={t.id}>{t.title}</li>
+            ))}
+          </ul>
+          {selectedTasks.length > 5 && <p className="mt-1 text-sm text-muted-foreground">+ {selectedTasks.length - 5} autre(s)</p>}
+        </DialogContent>
+        <DialogFooter>
+          <Button type="button" variant="outline" onClick={() => setConfirmDeleteOpen(false)} disabled={deleting}>
+            Annuler
+          </Button>
+          <Button type="button" onClick={handleDeleteSelected} disabled={deleting} className="bg-destructive text-white hover:bg-destructive/90">
+            {deleting ? "Suppression…" : "Supprimer définitivement"}
+          </Button>
+        </DialogFooter>
+      </Dialog>
       <AddTaskDialog open={addOpen} onOpenChange={setAddOpen} onCreated={create} />
       <EditTaskDialog
         task={editingTask}

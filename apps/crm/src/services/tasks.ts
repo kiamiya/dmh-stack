@@ -102,3 +102,15 @@ export async function updateTask(client: SupabaseClient, id: string, patch: Task
   const { error } = await client.from("tasks").update(update).eq("id", id);
   if (error) throw new Error(error.message);
 }
+
+/**
+ * Supprime définitivement des tâches (sélection de la liste Tâches). Renvoie
+ * le nombre réellement supprimé : la RLS ignore silencieusement les lignes
+ * hors d'accès, l'appelant compare avec le nombre demandé.
+ */
+export async function deleteTasks(client: SupabaseClient, ids: string[]): Promise<number> {
+  if (ids.length === 0) return 0;
+  const { data, error } = await client.from("tasks").delete().in("id", ids).select("id");
+  if (error) throw new Error(error.message);
+  return (data ?? []).length;
+}
