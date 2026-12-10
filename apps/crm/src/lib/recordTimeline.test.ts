@@ -76,6 +76,18 @@ describe("buildRecordTimeline", () => {
   });
 });
 
+describe("contact concerné", () => {
+  it("absent par défaut (fiche contact)", () => {
+    expect(buildRecordTimeline(input).every((e) => e.about === null)).toBe(true);
+  });
+  it("renseigné quand la fiche regroupe plusieurs contacts (fiche entreprise)", () => {
+    const events = buildRecordTimeline({ ...input, contactNameByProspectId: new Map([["p1", "Sophie Lambert"]]) });
+    expect(events.find((e) => e.id === "interaction-i1")?.about).toBe("Sophie Lambert");
+    expect(events.find((e) => e.id.startsWith("status-"))?.about).toBe("Sophie Lambert");
+    expect(events.find((e) => e.id === "meeting-m1")?.about).toBeNull();
+  });
+});
+
 describe("groupRecordTimelineByMonth", () => {
   it("regroupe par mois en gardant l'ordre", () => {
     const groups = groupRecordTimelineByMonth(buildRecordTimeline(input));

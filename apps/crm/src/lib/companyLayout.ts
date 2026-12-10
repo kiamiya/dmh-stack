@@ -10,9 +10,9 @@
 export type LayoutColumn = "left" | "center" | "right";
 
 export const BUILTIN_BLOCKS = {
-  summary: "En bref & actions rapides",
-  info: "Informations",
-  pappers: "Données Pappers",
+  summary: "Identité & actions rapides",
+  info: "Informations clés",
+  pappers: "Données légales et score",
   prospecting_fields: "Fiche de prospection",
   custom_fields: "Champs personnalisés",
   timeline: "Historique",
@@ -21,7 +21,7 @@ export const BUILTIN_BLOCKS = {
   group: "Groupe",
   tasks: "Tâches",
   assigned_list: "Liste de contacts assignée",
-  meetings: "Rendez-vous",
+  meetings: "Réunions",
 } as const;
 
 export type BuiltinBlockKey = keyof typeof BUILTIN_BLOCKS;

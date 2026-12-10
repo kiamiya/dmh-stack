@@ -1,10 +1,36 @@
-import type { InteractionType } from "@dmh/types";
+import type { InteractionType, ProspectStatus } from "@dmh/types";
 import { getStatusLabel } from "./status";
 import { getInteractionTypeLabel } from "./interactionLabels";
-import type { TimelineInteraction, TimelineMeeting, TimelineStatusChange } from "./companyTimeline";
+
+export interface TimelineInteraction {
+  id: string;
+  prospect_id: string;
+  type: InteractionType;
+  subject: string | null;
+  content: string | null;
+  occurred_at: string;
+  created_by: string | null;
+}
+
+export interface TimelineStatusChange {
+  prospect_id: string;
+  old_status: ProspectStatus | null;
+  new_status: ProspectStatus;
+  changed_by: string | null;
+  changed_at: string;
+}
+
+export interface TimelineMeeting {
+  id: string;
+  title: string;
+  starts_at: string;
+  /** S39 : une demande prise en ligne non encore acceptée est signalée « à valider ». */
+  status?: "pending" | "confirmed";
+}
 
 /**
- * Refonte « objets » (2026-12-10) — zone 2 d'une fiche : historique unifié.
+ * Refonte « objets » (2026-12-10) — zone 2 d'une fiche : historique unifié
+ * (remplace `companyTimeline.ts` de S38-8, désormais commun à toutes les fiches).
  * Fusionne les échanges (e-mails, appels, notes, LinkedIn), les rendez-vous
  * et les événements système (changements de statut) d'un objet, du plus
  * récent au plus ancien, chacun rangé dans une catégorie filtrable. Pur.
@@ -19,6 +45,8 @@ export interface RecordTimelineEvent {
   detail: string | null;
   /** Qui ou quoi en est à l'origine : membre de l'équipe, ou "Automatique". */
   origin: string;
+  /** Contact concerné, quand la fiche regroupe plusieurs contacts (fiche entreprise). */
+  about: string | null;
 }
 
 export interface RecordTimelineInput {
@@ -26,6 +54,8 @@ export interface RecordTimelineInput {
   statusHistory: TimelineStatusChange[];
   meetings: TimelineMeeting[];
   staffNameById: Map<string, string>;
+  /** Optionnel : nom du contact de chaque prospect, pour une fiche qui en regroupe plusieurs. */
+  contactNameByProspectId?: Map<string, string>;
 }
 
 export const RECORD_TIMELINE_CATEGORIES: Array<{ value: RecordTimelineCategory; label: string }> = [
@@ -50,6 +80,7 @@ const MANUAL_TYPES = new Set<InteractionType>(["note", "call", "meeting"]);
 
 export function buildRecordTimeline(input: RecordTimelineInput): RecordTimelineEvent[] {
   const staffName = (id: string | null) => (id ? (input.staffNameById.get(id) ?? null) : null);
+  const about = (prospectId: string) => input.contactNameByProspectId?.get(prospectId) ?? null;
   const events: RecordTimelineEvent[] = [];
 
   for (const i of input.interactions) {
@@ -61,6 +92,7 @@ export function buildRecordTimeline(input: RecordTimelineInput): RecordTimelineE
       detail: [i.subject, i.content].filter(Boolean).join(" — ") || null,
       // Une note ou un appel est toujours saisi à la main, même quand l'auteur n'est pas un membre connu.
       origin: staffName(i.created_by) ?? (MANUAL_TYPES.has(i.type) ? "Saisie manuelle" : "Automatique"),
+      about: about(i.prospect_id),
     });
   }
 
@@ -74,6 +106,7 @@ export function buildRecordTimeline(input: RecordTimelineInput): RecordTimelineE
         : `Fiche créée · ${getStatusLabel(s.new_status)}`,
       detail: null,
       origin: staffName(s.changed_by) ?? "Automatique",
+      about: about(s.prospect_id),
     });
   });
 
@@ -85,6 +118,7 @@ export function buildRecordTimeline(input: RecordTimelineInput): RecordTimelineE
       title: m.status === "pending" ? "Rendez-vous à valider" : "Rendez-vous",
       detail: m.title,
       origin: "Agenda",
+      about: null,
     });
   }
 

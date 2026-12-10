@@ -182,7 +182,19 @@ const CATEGORY_DOT: Record<RecordTimelineCategory, string> = {
 const DATE_TIME = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" });
 
 /** Zone 2 : historique filtrable par catégorie, groupé par mois. `composer` = saisie rapide affichée au-dessus. */
-export function RecordTimeline({ events, composer, emptyText }: { events: RecordTimelineEvent[]; composer?: ReactNode; emptyText: string }) {
+export function RecordTimeline({
+  events,
+  composer,
+  emptyText,
+  loading,
+  error,
+}: {
+  events: RecordTimelineEvent[];
+  composer?: ReactNode;
+  emptyText: string;
+  loading?: boolean;
+  error?: string | null;
+}) {
   const [category, setCategory] = useState<RecordTimelineCategory | "all">("all");
   const counts = countRecordTimeline(events);
   const groups = groupRecordTimelineByMonth(filterRecordTimeline(events, category));
@@ -211,7 +223,13 @@ export function RecordTimeline({ events, composer, emptyText }: { events: Record
         ))}
       </div>
       {composer}
-      {groups.length === 0 && <p className="text-sm text-muted-foreground">{emptyText}</p>}
+      {loading ? (
+        <p className="text-sm text-muted-foreground">Chargement…</p>
+      ) : error ? (
+        <p className="text-sm text-destructive">{error}</p>
+      ) : (
+        groups.length === 0 && <p className="text-sm text-muted-foreground">{emptyText}</p>
+      )}
       {groups.map((g) => (
         <div key={g.label}>
           <h2 className="mb-3 font-heading text-base font-bold capitalize text-foreground">{g.label}</h2>
@@ -232,7 +250,7 @@ export function RecordTimeline({ events, composer, emptyText }: { events: Record
                     </time>
                   </div>
                   {e.detail && <p className="mt-0.5 whitespace-pre-line text-sm text-muted-foreground">{e.detail}</p>}
-                  <div className="mt-1 text-xs text-muted-foreground/80">{e.origin}</div>
+                  <div className="mt-1 text-xs text-muted-foreground/80">{[e.about, e.origin].filter(Boolean).join(" · ")}</div>
                 </div>
               </li>
             ))}

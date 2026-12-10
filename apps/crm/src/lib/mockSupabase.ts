@@ -56,7 +56,15 @@ function contactRows() {
   });
 }
 function companyRows() {
-  return mockCompanies.map((c) => ({ ...c, client_id: mockClients[0]!.id, parent_company_id: null, contact_list_id: null, updated_at: null }));
+  return mockCompanies.map((c) => ({
+    ...c,
+    client_id: mockClients[0]!.id,
+    website: null,
+    parent_company_id: null,
+    parent: null,
+    contact_list_id: null,
+    updated_at: null,
+  }));
 }
 function contactCompanyRows() {
   return mockProspects.map((p) => {
