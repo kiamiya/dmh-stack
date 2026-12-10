@@ -12,7 +12,7 @@
 > Toujours ouvert depuis le test précédent : le vrai envoi d'une invitation
 > équipe (création de compte DMH) — voir `PROGRESS.md`, 2026-10-16.
 
-## Statut : 🔄 Accès aux nouvelles fiches depuis la liste Prospects — à valider par William
+## Statut : ✅ Accès aux nouvelles fiches depuis la liste Prospects — validé par William le 2026-12-10
 
 Journal des étapes d'opportunité : ✅ validé le 2026-12-10 (migration 060 en production).
 

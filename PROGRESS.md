@@ -3252,4 +3252,5 @@ Inventaire de tout `apps/crm/src` : l'ancien style était presque entièrement p
 - **Migration 060 appliquée en production le 2026-12-10** (`supabase db push --linked`, accord explicite de William, seule en attente). Vérifié en base : trigger `deal_stage_change` actif, RLS activée, policies client_isolation / staff_full_access / client_user_access.
 - ✅ **Journal des étapes validé par William** sur une vraie opportunité (2026-12-10).
 - **Accès aux fiches depuis Prospects** (retour de William) : le menu n'a pas d'entrée Contacts (écran unifié S34) et un clic sur un contact ouvrait l'ancien panneau prospect. `prospectRecordLink` (`lib/navigation.ts`, testé) : liste et Kanban ouvrent `/contacts/:id`, repli sur le panneau si pas de contact. Fils d'Ariane des fiches → `/` et `/?view=companies`. Tableau de bord et recherche rapide inchangés (panneau prospect).
-- **Point de reprise** : 👤 William valide l'accès aux fiches depuis Prospects (`TESTING.md`).
+- ✅ **Accès aux fiches depuis Prospects validé par William** (2026-12-10).
+- **Point de reprise** : refonte « objets » du CRM terminée. Restent possibles : aligner tableau de bord et recherche rapide sur les fiches (encore l'ancien panneau prospect). Suite de la transformation en ERP à définir avec William.
