@@ -12,7 +12,7 @@
 > Toujours ouvert depuis le test précédent : le vrai envoi d'une invitation
 > équipe (création de compte DMH) — voir `PROGRESS.md`, 2026-10-16.
 
-## Statut : 🔄 Fiche contact à 3 zones (refonte « objets ») — à valider par William
+## Statut : ✅ Fiche contact à 3 zones (refonte « objets ») — validée par William le 2026-12-10
 
 Vérifié par Claude en mode démo (clair et sombre) : mise en page 3 zones,
 pastilles d'origine, filtres de l'historique, ajout d'une note. **Pas encore
