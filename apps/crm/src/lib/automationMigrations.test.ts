@@ -414,3 +414,24 @@ describe("création de compte DMH (059)", () => {
     expect(sql).toContain("revoke execute on function public.grant_staff_on_dmh_email_confirmed() from public, anon, authenticated;");
   });
 });
+
+describe("deal_stage_history (060)", () => {
+  const sql = Object.entries(migrations).find(([f]) => f.endsWith("060_deal_stage_history.sql"))?.[1]?.replace(/\r\n/g, "\n") ?? "";
+
+  it("la migration existe et protège la table par RLS", () => {
+    expect(sql).toMatch(/create table if not exists deal_stage_history/i);
+    expect(sql).toMatch(/alter table deal_stage_history enable row level security/i);
+    expect(sql).toMatch(/policy "staff_full_access" on deal_stage_history/i);
+    expect(sql).toMatch(/policy "client_user_access" on deal_stage_history/i);
+  });
+
+  it("n'inscrit l'auteur que s'il est membre staff (même correctif que 012)", () => {
+    expect(sql).toMatch(/select id into acting_staff_id from staff_members where id = auth\.uid\(\)/i);
+    expect(sql).not.toMatch(/values\s*\([^;]*auth\.uid\(\)/i);
+  });
+
+  it("le trigger ne se déclenche que sur un changement d'étape", () => {
+    expect(sql).toMatch(/after insert or update of stage_id on deals/i);
+    expect(sql).toMatch(/new\.stage_id is distinct from old\.stage_id/i);
+  });
+});

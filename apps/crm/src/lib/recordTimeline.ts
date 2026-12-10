@@ -160,3 +160,21 @@ export function currentStatusSince(history: TimelineStatusChange[]): string | nu
   for (const s of history) if (!latest || s.changed_at > latest) latest = s.changed_at;
   return latest;
 }
+
+const EVENT_DATE_TIME = new Intl.DateTimeFormat("fr-FR", {
+  day: "numeric",
+  month: "short",
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: "Europe/Paris",
+});
+const EVENT_DATE_ONLY = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", timeZone: "UTC" });
+
+/**
+ * Pure : date d'un événement d'historique. Une date sans heure (ex.
+ * `deals.signed_at`, colonne `date`) s'affiche sans heure, plutôt qu'avec
+ * un « 02:00 » trompeur issu du fuseau.
+ */
+export function formatTimelineDate(at: string): string {
+  return /^\d{4}-\d{2}-\d{2}$/.test(at) ? EVENT_DATE_ONLY.format(new Date(at)) : EVENT_DATE_TIME.format(new Date(at));
+}

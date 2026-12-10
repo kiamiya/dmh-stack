@@ -106,6 +106,12 @@ function dealContactRows() {
       contacts: d.contacts ? { id: d.contact_id, ...d.contacts } : null,
     }));
 }
+/** Journal des étapes en mode démo (migration 060). */
+const dealStageHistoryRows = [
+  { id: "dsh-1", deal_id: "deal-1", old_stage_name: null, new_stage_name: "Découverte", changed_by: "staff-1", changed_at: "2026-07-20T09:30:00.000Z" },
+  { id: "dsh-2", deal_id: "deal-1", old_stage_name: "Découverte", new_stage_name: "Proposition", changed_by: "staff-1", changed_at: "2026-08-02T14:00:00.000Z" },
+  { id: "dsh-3", deal_id: "deal-1", old_stage_name: "Proposition", new_stage_name: "Gagnée", changed_by: null, changed_at: "2026-08-15T10:00:00.000Z" },
+];
 function contactCompanyRows() {
   return mockProspects.map((p) => {
     const company = findCompany(p.company_id);
@@ -190,6 +196,7 @@ class MockQuery<T> implements PromiseLike<{ data: T | null; error: { message: st
     if (this.table === "companies") return this.asResult(this.applyFilters(companyRows()), "Entreprise");
     if (this.table === "contact_companies") return this.asResult(this.applyFilters(contactCompanyRows()), "Relation");
     if (this.table === "deals") return this.executeDealsSelect();
+    if (this.table === "deal_stage_history") return this.asResult(this.applyFilters(dealStageHistoryRows.slice()), "Journal");
     if (this.table === "deal_contacts") return this.asResult(this.applyFilters(dealContactRows()), "Lien");
 
     return { data: this.mode === "list" ? [] : null, error: null };

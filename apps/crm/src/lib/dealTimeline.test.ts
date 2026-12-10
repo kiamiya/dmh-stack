@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { daysSince, dealLifecycleEvents, mergeTimelines, weightedAmount } from "./dealTimeline";
+import { daysSince, dealLifecycleEvents, mergeTimelines, stageChangeEvents, weightedAmount } from "./dealTimeline";
 
 describe("dealLifecycleEvents", () => {
   it("en négociation : seulement la création", () => {
@@ -83,5 +83,26 @@ describe("daysSince", () => {
     const now = new Date("2026-08-11T12:00:00Z");
     expect(daysSince("2026-08-01T10:00:00Z", now)).toBe(10);
     expect(daysSince("2026-08-12T10:00:00Z", now)).toBe(0);
+  });
+});
+
+describe("stageChangeEvents", () => {
+  const staff = new Map([["staff-1", "William"]]);
+  const row = { id: "h1", deal_id: "d1", changed_at: "2026-08-10T09:00:00Z", changed_by: null };
+
+  it("passage d'étape : ancien → nouveau, origine du membre de l'équipe", () => {
+    const [e] = stageChangeEvents([{ ...row, old_stage_name: "Découverte", new_stage_name: "Proposition", changed_by: "staff-1" }], staff);
+    expect(e).toMatchObject({ id: "stage-h1", category: "system", title: "Étape : Découverte → Proposition", origin: "William" });
+  });
+
+  it("étape initiale à la création, origine automatique sans auteur", () => {
+    const [e] = stageChangeEvents([{ ...row, old_stage_name: null, new_stage_name: "Découverte" }], staff);
+    expect(e?.title).toBe("Étape initiale : Découverte");
+    expect(e?.origin).toBe("Automatique");
+  });
+
+  it("étape supprimée depuis : libellé de repli", () => {
+    const [e] = stageChangeEvents([{ ...row, old_stage_name: "Proposition", new_stage_name: null }], staff);
+    expect(e?.title).toBe("Étape : Proposition → aucune");
   });
 });

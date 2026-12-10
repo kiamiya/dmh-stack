@@ -5,8 +5,7 @@ import {
   currentStatusSince,
   filterRecordTimeline,
   groupRecordTimelineByMonth,
-  interactionCategory,
-} from "./recordTimeline";
+  interactionCategory, formatTimelineDate } from "./recordTimeline";
 
 const input = {
   interactions: [
@@ -85,6 +84,15 @@ describe("contact concerné", () => {
     expect(events.find((e) => e.id === "interaction-i1")?.about).toBe("Sophie Lambert");
     expect(events.find((e) => e.id.startsWith("status-"))?.about).toBe("Sophie Lambert");
     expect(events.find((e) => e.id === "meeting-m1")?.about).toBeNull();
+  });
+});
+
+describe("formatTimelineDate", () => {
+  it("date seule : pas d'heure", () => {
+    expect(formatTimelineDate("2026-08-15")).toBe("15 août");
+  });
+  it("horodatage : date et heure de Paris", () => {
+    expect(formatTimelineDate("2026-08-15T10:00:00Z")).toBe("15 août, 12:00");
   });
 });
 

@@ -11,6 +11,7 @@ import {
   RECORD_TIMELINE_CATEGORIES,
 } from "../../lib/recordTimeline";
 import type { RecordTimelineCategory, RecordTimelineEvent } from "../../lib/recordTimeline";
+import { formatTimelineDate } from "../../lib/recordTimeline";
 
 /**
  * Refonte « objets » (2026-12-10) — briques communes à toutes les fiches
@@ -179,7 +180,6 @@ const CATEGORY_DOT: Record<RecordTimelineCategory, string> = {
   system: "bg-secondary text-muted-foreground",
 };
 
-const DATE_TIME = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" });
 
 /** Zone 2 : historique filtrable par catégorie, groupé par mois. `composer` = saisie rapide affichée au-dessus. */
 export function RecordTimeline({
@@ -246,7 +246,7 @@ export function RecordTimeline({
                   <div className="flex flex-wrap justify-between gap-x-3 gap-y-0.5">
                     <span className="text-sm font-semibold text-foreground">{e.title}</span>
                     <time dateTime={e.at} className="text-xs text-muted-foreground">
-                      {DATE_TIME.format(new Date(e.at))}
+                      {formatTimelineDate(e.at)}
                     </time>
                   </div>
                   {e.detail && <p className="mt-0.5 whitespace-pre-line text-sm text-muted-foreground">{e.detail}</p>}

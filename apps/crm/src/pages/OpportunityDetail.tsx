@@ -39,7 +39,9 @@ import { getDealStatusColor, getDealStatusLabel } from "../lib/dealStatus";
 import { getTaskStatusColor, getTaskStatusLabel } from "../lib/taskStatus";
 import { getStatusColor, getStatusLabel } from "../lib/status";
 import { buildRecordTimeline } from "../lib/recordTimeline";
-import { daysSince, dealLifecycleEvents, mergeTimelines, weightedAmount } from "../lib/dealTimeline";
+import { daysSince, dealLifecycleEvents, mergeTimelines, stageChangeEvents, weightedAmount } from "../lib/dealTimeline";
+import { listDealStageHistory } from "../services/dealStageHistory";
+import type { DealStageChangeRow } from "../services/dealStageHistory";
 
 type ComposerKind = "note" | "call" | "email";
 
@@ -108,6 +110,7 @@ export function OpportunityDetailPage() {
   const [composerContent, setComposerContent] = useState("");
   const [composerProspectId, setComposerProspectId] = useState("");
   const [composerSaving, setComposerSaving] = useState(false);
+  const [stageHistory, setStageHistory] = useState<DealStageChangeRow[]>([]);
 
   // Historique : celui des contacts liés à l'opportunité (via leur parcours de prospection).
   const dealContactIds = useMemo(() => new Set(contacts.map((c) => c.contact_id)), [contacts]);
@@ -128,6 +131,15 @@ export function OpportunityDetailPage() {
     resetForm();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deal]);
+
+  // Journal des étapes (migration 060) : rechargé à chaque changement d'étape. Tant que la migration
+  // n'est pas appliquée, la lecture échoue — l'historique reste alors sans les passages d'étape.
+  useEffect(() => {
+    if (!deal?.id) return;
+    listDealStageHistory(supabase, deal.id)
+      .then(setStageHistory)
+      .catch(() => setStageHistory([]));
+  }, [deal?.id, deal?.stage_id]);
 
   useEffect(() => {
     if (!composerProspectId && dealProspects[0]) setComposerProspectId(dealProspects[0].id);
@@ -166,9 +178,10 @@ export function OpportunityDetailPage() {
               ),
             }),
             dealLifecycleEvents(deal),
+            stageChangeEvents(stageHistory, new Map(staff.map((s) => [s.id, s.name]))),
           )
         : [],
-    [deal, timeline.interactions, timeline.statusHistory, dealMeetings, staff, dealProspects],
+    [deal, timeline.interactions, timeline.statusHistory, dealMeetings, staff, dealProspects, stageHistory],
   );
 
   if (loading) return <div className="p-8 text-sm text-muted-foreground">Chargement…</div>;

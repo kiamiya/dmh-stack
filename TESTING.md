@@ -12,46 +12,35 @@
 > Toujours ouvert depuis le test précédent : le vrai envoi d'une invitation
 > équipe (création de compte DMH) — voir `PROGRESS.md`, 2026-10-16.
 
-## Statut : ✅ Fiche opportunité à 3 zones (refonte « objets ») — validée par William le 2026-12-10
+## Statut : 🔄 Journal des étapes d'opportunité — migration 060 à appliquer, puis à valider par William
 
-Fiches contact et entreprise : ✅ validées le 2026-12-10.
+Fiches contact, entreprise et opportunité : ✅ validées le 2026-12-10.
 
-Vérifié par Claude en mode démo (`/opportunities/deal-1`) : 3 zones,
-historique des contacts liés + jalons de l'opportunité, ajout d'une note,
-pastilles d'origine. **Pas encore vérifié sur les vraies données.**
+Vérifié par Claude en mode démo (`/opportunities/deal-1`) : les passages
+d'étape apparaissent dans l'historique (« Étape initiale : … », « Étape :
+A → B ») avec leur auteur ; une date sans heure (gagnée/perdue) s'affiche
+sans heure. **La migration n'est pas appliquée sur la vraie base** : tant
+qu'elle ne l'est pas, la fiche fonctionne mais sans passages d'étape.
 
 ### Pré-requis
 
-- CRM local **port 5173** (vraie base) ou https://dmh-stack.vercel.app une
-  fois redéployé ; connecté avec `wdm@dmhassocies.com`.
-- Une opportunité existante liée à au moins un contact (sinon en créer une de
-  test sur Client A, ex. pour Boulangeries Rivière (test)).
+1. 👤 Accord de William pour appliquer `supabase/migrations/060_deal_stage_history.sql`
+   sur le projet Supabase réel (`supabase db push`, jamais `config push`).
+   Elle crée une table + un trigger, ne modifie aucune donnée existante.
+2. CRM local **port 5173** (vraie base), connecté avec `wdm@dmhassocies.com`.
 
 ### Étapes
 
-1. Opportunités › ouvrir une opportunité.
-2. **Zone 1** : nom, montant, statut + étape ; actions rapides ;
-   « Informations clés » (Modifier → montant, probabilité, clôture prévue) —
-   le **montant pondéré** (C, calculé) suit ; « Pipeline » (changer d'étape) ;
-   si gagnée : attribution DMH et commission ; « Indicateurs » (création, âge).
-3. **Zone 2** : historique des contacts liés (nom du contact sous chaque
-   événement) + « Opportunité créée / gagnée / perdue » ; action Note → la
-   note apparaît en tête.
-4. **Zone 3** : Entreprise (lien vers sa fiche), Contacts (rôle, statut,
-   Retirer, lier un existant avec un rôle, + Nouveau), Tâches (+ Ajouter :
-   l'opportunité est pré-remplie), Réunions, listes assignées.
+1. Ouvrir une opportunité de **Client A** (en créer une de test si besoin).
+2. Zone 1 › Pipeline : changer l'étape.
+3. Zone 2 : un événement « Étape : ancienne → nouvelle » apparaît en tête,
+   avec « William … » comme origine.
+4. Changer encore d'étape → un 2e événement.
 
 ### Résultat attendu vs constaté
 
 | Point | Attendu | Constaté |
 |---|---|---|
-| Mise en page | 3 zones, comme les fiches contact et entreprise | |
-| Propriétés | Montant pondéré = montant × probabilité | |
-| Historique | Événements des contacts liés + jalons | |
-| Associations | Liens contact/entreprise/tâche fonctionnels | |
-
-### Limite connue
-
-Il n'existe pas de journal des changements d'étape en base : l'historique ne
-montre que la création et la clôture de l'opportunité, pas chaque passage
-d'étape. À ajouter côté base si besoin (migration à confirmer).
+| Changement d'étape | Événement « Étape : A → B » immédiat | |
+| Origine | Ton nom (changement manuel) | |
+| Opportunités existantes | Pas d'historique d'étape antérieur à la migration (normal) | |
