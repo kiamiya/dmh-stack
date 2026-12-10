@@ -12,7 +12,7 @@
 > Toujours ouvert depuis le test précédent : le vrai envoi d'une invitation
 > équipe (création de compte DMH) — voir `PROGRESS.md`, 2026-10-16.
 
-## Statut : 🔄 Tableau de bord et recherche rapide ouvrent les fiches à 3 zones — à valider par William
+## Statut : ✅ Tableau de bord et recherche rapide ouvrent les fiches à 3 zones — validé par William le 2026-12-10
 
 Accès aux fiches depuis la liste Prospects : ✅ validé le 2026-12-10.
 

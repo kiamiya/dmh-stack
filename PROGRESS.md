@@ -3254,4 +3254,5 @@ Inventaire de tout `apps/crm/src` : l'ancien style était presque entièrement p
 - **Accès aux fiches depuis Prospects** (retour de William) : le menu n'a pas d'entrée Contacts (écran unifié S34) et un clic sur un contact ouvrait l'ancien panneau prospect. `prospectRecordLink` (`lib/navigation.ts`, testé) : liste et Kanban ouvrent `/contacts/:id`, repli sur le panneau si pas de contact. Fils d'Ariane des fiches → `/` et `/?view=companies`. Tableau de bord et recherche rapide inchangés (panneau prospect).
 - ✅ **Accès aux fiches depuis Prospects validé par William** (2026-12-10).
 - **Tableau de bord et recherche rapide alignés** (même jour, demande de William) : `prospectRecordLink` accepte une préférence `company` (repli contact, puis panneau). Tableau de bord (top scores, activité, stagnants — libellés = entreprise) → fiche entreprise ; recherche rapide › prospect → « Voir la fiche contact » / « Voir la fiche entreprise ». Plus aucun lien vers l'ancien panneau hors prospect sans rattachement. crm 830 tests.
-- **Point de reprise** : 👤 William valide tableau de bord et recherche rapide (`TESTING.md`).
+- ✅ **Tableau de bord et recherche rapide validés par William** (2026-12-10).
+- **Point de reprise** : refonte « objets » du CRM terminée — toutes les entrées mènent aux fiches à 3 zones. Suite de la transformation en ERP à définir avec William.
