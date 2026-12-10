@@ -3222,3 +3222,8 @@ Inventaire de tout `apps/crm/src` : l'ancien style était presque entièrement p
 - **Piège relevé** : après une modification de `tailwind.config.ts`, le serveur Vite déjà lancé ne génère pas les nouvelles classes (`bg-brand` invisible) → relancer `pnpm dev`. Le build de production n'est pas concerné.
 
 **Point de reprise** : refonte DA Closento faite (lots 1 et 2). 👤 William confirme le nom affiché « Closento » ; retours éventuels sur le site de test une fois redéployé. Ensuite : reprendre la suite fonctionnelle (S38/S39 avec Delphine, invitation équipe).
+
+## 2026-12-10 (suite) — Deux clients de test créés (demande de William)
+
+- Insérés dans `dmh_clients` (vrai projet Supabase, clé `service_role`, script jetable supprimé après usage) : **Client A** (`test-client-a`, id `d7c279c1-d566-4546-aaae-23c520aadae7`) et **Client B** (`test-client-b`, id `5fc67336-0be7-458d-8f3f-fb8590fec6fd`). Offre standard, forfait 2 000 €, commission 9 %, statut actif — mêmes valeurs que le client de test existant.
+- Aucun compte de connexion (portail client) créé pour eux, aucune donnée (entreprises, prospects) rattachée. Ils apparaissent dans le sélecteur « Tous les clients » du CRM.
