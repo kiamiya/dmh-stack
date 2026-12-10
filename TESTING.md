@@ -12,7 +12,7 @@
 > Toujours ouvert depuis le test précédent : le vrai envoi d'une invitation
 > équipe (création de compte DMH) — voir `PROGRESS.md`, 2026-10-16.
 
-## Statut : 🔄 Menu latéral par objets (Contacts, Entreprises) — à valider par William
+## Statut : ✅ Menu latéral par objets (Contacts, Entreprises) — validé par William le 2026-12-10
 
 Tableau de bord et recherche rapide : ✅ validés le 2026-12-10.
 
