@@ -432,7 +432,7 @@ export function ImportPage() {
                   <p className="text-xs font-medium text-foreground">Correspondance des champs</p>
                   {groupImportFields(fields).map(({ group, fields: groupFields }) => (
                     <div key={group} className="space-y-2">
-                      <p className="text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
+                      <p className="text-xs font-semibold text-muted-foreground">
                         {IMPORT_FIELD_GROUP_LABEL[group]}
                       </p>
                       {groupFields.map((field) => {

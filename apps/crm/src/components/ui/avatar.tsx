@@ -9,7 +9,7 @@ export interface AvatarProps extends HTMLAttributes<HTMLDivElement> {
 
 const SIZE_CLASSES = {
   sm: "h-6 w-6 text-[10px]",
-  default: "h-8 w-8 text-xs",
+  default: "h-9 w-9 text-xs",
 };
 
 /** Avatar à initiales (pas d'image externe — aucune donnée n'a de logo/photo en base). */
@@ -17,7 +17,7 @@ export function Avatar({ name, size = "default", className, ...props }: AvatarPr
   return (
     <div
       className={cn(
-        "flex shrink-0 items-center justify-center rounded-full font-medium",
+        "flex shrink-0 items-center justify-center rounded-full font-semibold",
         SIZE_CLASSES[size],
         getAvatarColor(name),
         className,

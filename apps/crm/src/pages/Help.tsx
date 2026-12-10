@@ -7,7 +7,7 @@ function SectionTitle({ children }: { children: React.ReactNode }) {
 }
 
 function SubTitle({ children }: { children: React.ReactNode }) {
-  return <h3 className="font-heading text-sm font-semibold uppercase tracking-wide text-muted-foreground">{children}</h3>;
+  return <h3 className="font-heading text-base font-bold text-foreground">{children}</h3>;
 }
 
 export function HelpPage() {

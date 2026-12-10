@@ -28,7 +28,8 @@ describe("getAvatarColor", () => {
   });
 
   it("retourne une classe Tailwind non vide pour différents noms (avec variante mode sombre)", () => {
-    expect(getAvatarColor("Entreprise A")).toMatch(/^bg-\w+-100 text-\w+-800 dark:bg-\w+-950 dark:text-\w+-300$/);
-    expect(getAvatarColor("Entreprise B")).toMatch(/^bg-\w+-100 text-\w+-800 dark:bg-\w+-950 dark:text-\w+-300$/);
+    // Chaque couleur = un fond + une couleur de texte (palette DA Closento).
+    expect(getAvatarColor("Entreprise A")).toMatch(/^bg-[\w-]+ text-[\w-]+/);
+    expect(getAvatarColor("Entreprise B")).toMatch(/^bg-[\w-]+ text-[\w-]+/);
   });
 });

@@ -174,7 +174,7 @@ function ActionFieldsEditor({
 function ChainBlock({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex-1 space-y-1.5 border border-border p-3">
-      <div className="text-[10px] font-medium uppercase tracking-widest text-muted-foreground">{label}</div>
+      <div className="text-xs font-semibold text-muted-foreground">{label}</div>
       {children}
     </div>
   );

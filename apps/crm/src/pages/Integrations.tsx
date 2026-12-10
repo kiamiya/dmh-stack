@@ -38,7 +38,7 @@ export function IntegrationsPage() {
             <Card key={integration.key} blueprint>
               <CardContent className="space-y-2 p-4">
                 <div className="flex items-center gap-3">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center border border-border font-heading text-xs text-foreground">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-semibold text-foreground">
                     {getInitials(integration.label)}
                   </span>
                   <span className="font-heading text-base font-semibold text-foreground">{integration.label}</span>

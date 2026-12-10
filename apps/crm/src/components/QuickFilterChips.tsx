@@ -29,7 +29,7 @@ export function QuickFilterChips({ chips, onToggle, showAdvanced, onToggleAdvanc
   return (
     <div className="rounded-md border border-border bg-secondary/40 p-3">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Filtres rapides</span>
+        <span className="text-sm font-semibold text-muted-foreground">Filtres rapides</span>
         {chips.map((chip) => (
           <button
             key={chip.key}

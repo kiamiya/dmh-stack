@@ -5,11 +5,12 @@ export interface StatusBarListProps {
 }
 
 const VARIANT_BAR_CLASS: Record<string, string> = {
-  default: "bg-slate-400",
-  blue: "bg-blue-500",
-  green: "bg-green-500",
-  yellow: "bg-yellow-500",
-  red: "bg-red-500",
+  default: "bg-muted-foreground/40",
+  blue: "bg-accent",
+  brand: "bg-brand",
+  green: "bg-success",
+  yellow: "bg-warning",
+  red: "bg-destructive",
   purple: "bg-purple-500",
 };
 
@@ -22,9 +23,9 @@ export function StatusBarList({ counts }: StatusBarListProps) {
       {counts.map((c) => (
         <div key={c.status} className="flex items-center gap-3">
           <span className="w-36 shrink-0 truncate text-sm text-muted-foreground">{c.label}</span>
-          <div className="h-4 flex-1 rounded-sm bg-secondary">
+          <div className="h-4 flex-1 overflow-hidden rounded-full bg-secondary">
             <div
-              className={`h-4 rounded-sm ${VARIANT_BAR_CLASS[c.color] ?? VARIANT_BAR_CLASS.default}`}
+              className={`h-4 rounded-full ${VARIANT_BAR_CLASS[c.color] ?? VARIANT_BAR_CLASS.default}`}
               style={{ width: `${Math.max(c.count === 0 ? 0 : 2, (c.count / max) * 100)}%` }}
             />
           </div>

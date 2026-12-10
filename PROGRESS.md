@@ -3209,4 +3209,16 @@ Demande de Loïc : permettre aux collègues de créer leur compte depuis l'écra
 
 **Décision à confirmer par William** : le CRM s'affiche désormais sous le nom « Closento » (au lieu de « DMH CRM »).
 
-**Point de reprise** : lot 2 de la refonte — passer les autres écrans (fiches contact/entreprise/opportunité, Tâches, Automatisations, Formulaires et rendez-vous, Intégrations, Aide…) au peigne fin pour les restes de l'ancien style (couleurs Tailwind codées en dur `slate-*`/`blue-*`, `font-heading` en capitales, tailles), et le funnel du tableau de bord en barres comme sur la maquette.
+**Point de reprise** : lot 2 (ci-dessous).
+
+## 2026-12-10 (suite) — Refonte « DA Closento », lot 2 : restes de l'ancien style
+
+Inventaire de tout `apps/crm/src` : l'ancien style était presque entièrement porté par les tokens (lot 1). Restes corrigés :
+- `charts/FunnelChart` : barres plus épaisses et arrondies, bleu en amont, **corail à partir de « RDV pris »** (comme la maquette), libellés en encre.
+- `charts/StatusBarList` : couleurs Tailwind codées en dur → tokens (`accent`, `brand`, `success`, `warning`, `destructive`), barres en pilule.
+- `lib/avatar.ts` : palette des avatars à initiales → bleu doux, corail doux, mur, vert et ocre doux (test `avatar.test.ts` assoupli : fond + texte, sans imposer la rampe 100/800/950/300).
+- Petits libellés en capitales espacées 10 px (style « Relais ») → texte normal lisible : Filtres rapides, Automatisations, Import ; sous-titres de l'Aide ; pastille des Intégrations ronde ; avatars un peu plus grands.
+- `pnpm typecheck` / `pnpm test` racine verts, build OK. Vérifié en navigateur (mode démo) : connexion, tableau de bord (funnel bleu/corail), prospects, tâches, opportunités, automatisations, intégrations.
+- **Piège relevé** : après une modification de `tailwind.config.ts`, le serveur Vite déjà lancé ne génère pas les nouvelles classes (`bg-brand` invisible) → relancer `pnpm dev`. Le build de production n'est pas concerné.
+
+**Point de reprise** : refonte DA Closento faite (lots 1 et 2). 👤 William confirme le nom affiché « Closento » ; retours éventuels sur le site de test une fois redéployé. Ensuite : reprendre la suite fonctionnelle (S38/S39 avec Delphine, invitation équipe).

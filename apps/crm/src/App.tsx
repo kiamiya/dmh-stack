@@ -72,7 +72,7 @@ function ProtectedLayoutContent() {
             <div className="flex items-center gap-3 border-b border-accent/30 bg-accent/10 px-6 py-2.5 text-sm">
               <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
               <span>
-                <strong className="font-heading">Portail client.</strong> Vue en lecture seule : coordonnées
+                <strong className="font-semibold">Portail client.</strong> Vue en lecture seule : coordonnées
                 brutes masquées, activité de la force de vente visible en temps réel.
               </span>
             </div>
