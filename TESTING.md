@@ -12,7 +12,7 @@
 > Toujours ouvert depuis le test précédent : le vrai envoi d'une invitation
 > équipe (création de compte DMH) — voir `PROGRESS.md`, 2026-10-16.
 
-## Statut : 🔄 Tâches liées aux objets + file de tâches — à valider par William
+## Statut : ✅ Tâches liées aux objets + file de tâches + suppression — validé par William le 2026-12-10
 
 Menu latéral par objets : ✅ validé le 2026-12-10.
 
