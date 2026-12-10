@@ -3,102 +3,117 @@
 @tailwind utilities;
 
 /*
- * Design tokens (variables CSS) — identité "Relais" (S29, mockup Claude
- * Design importé par Loïc) : ardoise/bleu acier, esthétique "blueprint"
- * (coins carrés, repères d'angle — voir blueprint-corners.tsx). Valeurs
- * hex du mockup (ds-industry.css) converties en HSL pour rester
- * compatibles avec la syntaxe `hsl(var(--x) / <alpha-value>)` déjà
- * utilisée par tailwind.config.ts — aucun changement des RÔLES de
- * tokens, seulement de leurs valeurs. `--sidebar-bg`/`--sidebar-fg` sont
- * nouveaux et volontairement non redéfinis dans le bloc sombre plus bas :
- * le panneau latéral reste "encre" en permanence, comme dans le mockup.
+ * Design tokens (variables CSS) — direction artistique "Closento"
+ * (refonte du 2026-12-10, maquettes Claude Design « Refonte CRM — DA
+ * Closento ») : fond papier crème, encre, corail en accent de marque,
+ * bleu pour les données et les liens. Remplace l'identité "Relais" (S29).
+ * Valeurs en HSL pour rester compatibles avec la syntaxe
+ * `hsl(var(--x) / <alpha-value>)` de tailwind.config.ts — mêmes RÔLES de
+ * tokens qu'avant, plus `--brand`/`--brand-soft` (corail) et
+ * `--accent-soft`.
+ *
+ * Contraste : le corail (`--brand`) ne passe pas 4.5:1 en petit texte sur
+ * fond clair → il sert d'aplat (pastilles, soulignés, bouton avec texte
+ * encre) ; le petit texte corail utilise `--brand-strong`.
+ * `--sidebar-bg`/`--sidebar-fg` ne sont pas redéfinis en sombre : le
+ * panneau latéral reste "encre" en permanence.
  */
 @layer base {
   :root {
-    --background: 240 4% 95%;
-    --foreground: 200 5% 12%;
+    --background: 43 28% 95%;
+    --foreground: 0 0% 10%;
 
-    --card: 240 2% 92%;
-    --card-foreground: 200 5% 12%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 10%;
 
-    --primary: 210 30% 50%;
-    --primary-foreground: 240 4% 95%;
+    --primary: 0 0% 10%;
+    --primary-foreground: 43 28% 95%;
 
-    --secondary: 240 7% 91%;
-    --secondary-foreground: 200 5% 12%;
+    --secondary: 43 14% 90%;
+    --secondary-foreground: 0 0% 10%;
 
-    --muted: 240 7% 91%;
-    --muted-foreground: 240 2% 37%;
+    --muted: 43 14% 90%;
+    --muted-foreground: 40 2% 29%;
 
-    --accent: 210 30% 50%;
-    --accent-foreground: 240 4% 95%;
+    --accent: 222 64% 47%;
+    --accent-foreground: 0 0% 100%;
+    --accent-soft: 220 46% 90%;
 
-    --destructive: 0 72.2% 50.6%;
-    --destructive-foreground: 210 40% 98%;
+    --brand: 13 79% 57%;
+    --brand-foreground: 0 0% 10%;
+    --brand-soft: 15 75% 88%;
+    --brand-strong: 14 71% 42%;
 
-    --success: 142 71% 45%;
-    --success-foreground: 210 40% 98%;
+    --destructive: 0 72% 45%;
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 145 63% 32%;
+    --success-foreground: 0 0% 100%;
 
     --warning: 38 92% 50%;
     --warning-foreground: 0 0% 9%;
 
-    --border: 240 1% 82%;
-    --input: 240 1% 82%;
-    --ring: 210 30% 50%;
+    --border: 43 8% 83%;
+    --input: 43 8% 83%;
+    --ring: 222 64% 47%;
 
-    --radius: 0rem;
+    --radius: 0.875rem;
 
-    --sidebar-bg: 210 36% 18%;
-    --sidebar-fg: 240 4% 95%;
+    --sidebar-bg: 0 0% 10%;
+    --sidebar-fg: 43 28% 95%;
 
-    --font-heading: "Barlow Condensed", system-ui, sans-serif;
-    --font-body: "Barlow", system-ui, sans-serif;
+    --font-heading: "Sora", system-ui, sans-serif;
+    --font-body: "Inter", system-ui, sans-serif;
   }
 
   /*
-   * Mode sombre — mêmes rôles de tokens, valeurs adaptées pour le
-   * contraste sur fond sombre (le mockup n'a pas de variante sombre :
-   * approximation à partir de la rampe neutre de ds-industry.css).
+   * Mode sombre — palette sombre de la même direction (page Closento) :
+   * fond bleu nuit, texte crème, corail et bleu éclaircis.
    * `data-theme="dark"` est posé sur <html> par lib/theme.ts (choix
-   * explicite ou préférence système résolue), jamais laissé au seul CSS
-   * — voir index.html pour le script anti-flash qui l'applique avant le
-   * premier rendu.
+   * explicite ou préférence système résolue) — voir index.html pour le
+   * script anti-flash qui l'applique avant le premier rendu.
    */
   :root[data-theme="dark"] {
     /* Champs natifs (input/select/date) sans classe de fond : sans cette
        déclaration, le navigateur les garde blancs alors que le texte hérite
        de la couleur claire du thème → illisibles (constaté en test S38). */
     color-scheme: dark;
-    --background: 240 2% 17%;
-    --foreground: 240 18% 97%;
+    --background: 225 8% 9%;
+    --foreground: 43 21% 93%;
 
-    --card: 240 1% 26%;
-    --card-foreground: 240 18% 97%;
+    --card: 220 9% 13%;
+    --card-foreground: 43 21% 93%;
 
-    --primary: 210 30% 60%;
-    --primary-foreground: 240 2% 17%;
+    --primary: 43 21% 93%;
+    --primary-foreground: 225 8% 9%;
 
-    --secondary: 240 2% 26%;
-    --secondary-foreground: 240 18% 97%;
+    --secondary: 220 9% 17%;
+    --secondary-foreground: 43 21% 93%;
 
-    --muted: 240 2% 26%;
-    --muted-foreground: 215 20% 65%;
+    --muted: 220 9% 17%;
+    --muted-foreground: 43 6% 75%;
 
-    --accent: 210 30% 60%;
-    --accent-foreground: 240 2% 17%;
+    --accent: 222 79% 72%;
+    --accent-foreground: 225 8% 9%;
+    --accent-soft: 222 32% 20%;
 
-    --destructive: 0 62.8% 40%;
-    --destructive-foreground: 210 40% 98%;
+    --brand: 13 84% 64%;
+    --brand-foreground: 225 8% 9%;
+    --brand-soft: 12 37% 21%;
+    --brand-strong: 13 84% 64%;
 
-    --success: 142 60% 45%;
-    --success-foreground: 210 40% 98%;
+    --destructive: 0 70% 55%;
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 145 50% 50%;
+    --success-foreground: 225 8% 9%;
 
     --warning: 38 92% 50%;
     --warning-foreground: 0 0% 9%;
 
-    --border: 240 2% 37%;
-    --input: 240 2% 37%;
-    --ring: 210 30% 60%;
+    --border: 223 6% 22%;
+    --input: 223 6% 22%;
+    --ring: 222 79% 72%;
   }
 
   body {
@@ -108,39 +123,7 @@
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-heading);
-    font-weight: 600;
-    letter-spacing: -0.01em;
+    font-weight: 700;
+    letter-spacing: -0.015em;
   }
-}
-
-/*
- * Repères d'angle "blueprint" (S29) — voir components/ui/blueprint-corners.tsx.
- * Traduction des classes `.blueprint`/`.corner` du mockup en évitant les
- * noms génériques `.corner`/`.blueprint` seuls (risque de collision avec
- * une lib tierce) et `color-mix()` (support navigateur plus incertain que
- * les tokens HSL déjà utilisés partout ailleurs dans ce fichier).
- */
-@layer components {
-  .blueprint {
-    position: relative;
-  }
-  .blueprint-corner {
-    position: absolute;
-    width: 11px;
-    height: 11px;
-    color: hsl(var(--foreground) / 0.55);
-    pointer-events: none;
-  }
-  .blueprint-corner::before,
-  .blueprint-corner::after {
-    content: "";
-    position: absolute;
-    background: currentColor;
-  }
-  .blueprint-corner::before { left: 5px; top: 0; width: 1px; height: 100%; }
-  .blueprint-corner::after { top: 5px; left: 0; width: 100%; height: 1px; }
-  .blueprint-corner-tl { top: -6px; left: -6px; }
-  .blueprint-corner-tr { top: -6px; right: -6px; }
-  .blueprint-corner-bl { bottom: -6px; left: -6px; }
-  .blueprint-corner-br { bottom: -6px; right: -6px; }
 }

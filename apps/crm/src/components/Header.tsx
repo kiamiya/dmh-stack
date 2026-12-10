@@ -58,10 +58,10 @@ export function Header({ onSearchInput }: HeaderProps) {
   }
 
   return (
-    <header className="border-b border-border bg-card print:hidden">
-      <div className="flex items-center gap-3 px-6 py-3">
-        <div className="relative w-full max-w-sm">
-          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" strokeWidth={1.5} />
+    <header className="bg-background print:hidden">
+      <div className="flex flex-wrap items-center gap-3 px-6 pb-1 pt-5">
+        <div className="relative w-full max-w-md flex-1">
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" strokeWidth={1.5} />
           <input
             type="text"
             value={searchValue}
@@ -69,7 +69,8 @@ export function Header({ onSearchInput }: HeaderProps) {
             onChange={(e) => handleSearchChange(e.target.value)}
             onBlur={() => setSearchValue("")}
             placeholder="Rechercher un contact, une société, un SIREN…"
-            className="w-full rounded-md border border-border bg-secondary/40 py-1.5 pl-8 pr-3 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-accent"
+            aria-label="Rechercher"
+            className="w-full rounded-full border border-border bg-card py-2.5 pl-11 pr-4 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-accent"
           />
         </div>
 
@@ -79,7 +80,7 @@ export function Header({ onSearchInput }: HeaderProps) {
           onChange={(e) => setClientId(e.target.value)}
           title="Filtrer toute la session de travail sur un client DMH"
           aria-label="Client DMH"
-          className="shrink-0 rounded-md border border-border bg-background px-2 py-1.5 text-sm"
+          className="h-10 shrink-0 rounded-full border border-border bg-card px-4 text-sm"
         >
           <option value="">Tous les clients</option>
           {clients.map((c) => (
@@ -89,7 +90,7 @@ export function Header({ onSearchInput }: HeaderProps) {
           ))}
         </select>
 
-        <div className="flex shrink-0 overflow-hidden rounded-md border border-border">
+        <div role="group" aria-label="Espace" className="flex shrink-0 rounded-full bg-secondary p-1">
           {VIEW_MODE_OPTIONS.map((opt) => (
             <button
               key={opt.value}
@@ -97,8 +98,8 @@ export function Header({ onSearchInput }: HeaderProps) {
               onClick={() => setViewMode(opt.value)}
               className={
                 opt.value === viewMode
-                  ? "whitespace-nowrap bg-accent px-3 py-1.5 font-heading text-xs text-accent-foreground"
-                  : "whitespace-nowrap px-3 py-1.5 font-heading text-xs text-muted-foreground hover:bg-secondary"
+                  ? "whitespace-nowrap rounded-full bg-card px-3.5 py-1.5 text-xs font-semibold text-foreground shadow-sm"
+                  : "whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
               }
             >
               {opt.label}
@@ -117,7 +118,7 @@ export function Header({ onSearchInput }: HeaderProps) {
               type="button"
               title="Tâches du jour"
               aria-label="Tâches du jour"
-              className="relative rounded-md px-2 py-1.5 text-sm text-muted-foreground hover:bg-secondary"
+              className="relative flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-sm text-foreground hover:bg-secondary"
             >
               <Bell className="h-4 w-4" strokeWidth={1.5} />
               {dueToday.length > 0 && (
@@ -145,7 +146,7 @@ export function Header({ onSearchInput }: HeaderProps) {
           onClick={cycleTheme}
           title={`Thème : ${themeLabel(theme)} (cliquer pour changer)`}
           aria-label={`Thème : ${themeLabel(theme)}`}
-          className="rounded-md px-2 py-1.5 text-muted-foreground hover:bg-secondary"
+          className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-foreground hover:bg-secondary"
         >
           <ThemeIcon className="h-4 w-4" strokeWidth={1.5} />
         </button>
@@ -157,7 +158,7 @@ export function Header({ onSearchInput }: HeaderProps) {
                 type="button"
                 title={session.user.email}
                 aria-label={session.user.email}
-                className="flex h-[34px] w-[34px] shrink-0 items-center justify-center bg-accent/20 font-heading text-[13px] text-foreground hover:bg-accent/30"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent text-[13px] font-semibold text-accent-foreground hover:bg-accent/90"
               >
                 {getInitials(session.user.email)}
               </button>

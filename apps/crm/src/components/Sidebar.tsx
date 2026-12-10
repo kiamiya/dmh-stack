@@ -30,7 +30,7 @@ const NAV_ENTRIES: NavEntry[] = [
   {
     label: "Pilotage",
     items: [
-      { to: "/dashboard", label: "Dashboard" },
+      { to: "/dashboard", label: "Tableau de bord" },
       { to: "/reporting", label: "Reporting" },
     ],
   },
@@ -82,10 +82,11 @@ function NavItem({
     <Link
       to={to}
       className={cn(
-        "flex items-center gap-2 rounded-md px-3 py-1.5 font-body text-sm",
-        active ? "bg-white/15 font-medium text-sidebar-foreground" : "text-sidebar-foreground/70 hover:bg-white/10",
+        "flex items-center gap-2.5 rounded-[10px] px-3 py-2 font-body text-sm",
+        active ? "bg-white/10 font-semibold text-sidebar-foreground" : "text-sidebar-foreground/75 hover:bg-white/5 hover:text-sidebar-foreground",
       )}
     >
+      <span aria-hidden className={cn("h-2 w-2 shrink-0 rounded-full", active ? "bg-brand" : "bg-transparent")} />
       <span className="flex-1 truncate">{label}</span>
       {badge != null && <span className="shrink-0 text-xs tabular-nums opacity-55">{badge}</span>}
     </Link>
@@ -93,7 +94,27 @@ function NavItem({
 }
 
 /**
- * Navigation latérale gauche (S28, restylée S29 façon "Relais") — panneau
+ * Logo texte "Closento" avec le soulignement corail tracé à la main de la
+ * DA Closento (même tracé que la page de présentation de l'offre).
+ */
+export function BrandWordmark({ className }: { className?: string }) {
+  return (
+    <span className={cn("relative inline-block font-heading text-[26px] font-bold leading-none tracking-tight", className)}>
+      Closento
+      <svg
+        viewBox="0 0 400 30"
+        preserveAspectRatio="none"
+        aria-hidden
+        className="absolute -bottom-2 left-[1%] h-2 w-[98%] overflow-visible"
+      >
+        <path d="M6 20 Q120 6 220 14 T394 10" fill="none" stroke="hsl(var(--brand))" strokeWidth={14} strokeLinecap="round" />
+      </svg>
+    </span>
+  );
+}
+
+/**
+ * Navigation latérale gauche (S28, restylée S29 façon "Relais", puis DA Closento le 2026-12-10) — panneau
  * "encre" toujours foncé, indépendamment du thème clair/sombre (comme le
  * mockup). Un groupe s'ouvre automatiquement si une de ses routes est
  * active (utile après un lien direct/retour navigateur), sans jamais se
@@ -134,11 +155,12 @@ export function Sidebar() {
   }
 
   return (
-    <aside className="flex w-56 shrink-0 flex-col overflow-hidden bg-sidebar text-sidebar-foreground print:hidden">
-      <div className="flex items-baseline gap-2 border-b border-white/15 px-5 py-5">
-        <span className="font-heading text-lg font-bold uppercase tracking-wide">DMH CRM</span>
+    <aside className="flex w-60 shrink-0 flex-col overflow-hidden bg-sidebar text-sidebar-foreground print:hidden">
+      <div className="px-6 pb-5 pt-7">
+        <BrandWordmark />
+        <div className="mt-3.5 text-xs text-sidebar-foreground/65">CRM de la régie</div>
       </div>
-      <nav className="flex-1 space-y-1 overflow-y-auto p-2.5">
+      <nav className="flex-1 space-y-1 overflow-y-auto px-3 pb-3">
         {NAV_ENTRIES.map((entry) => {
           if (!isGroup(entry)) return null;
           const open = openGroups.has(entry.label);
@@ -147,13 +169,14 @@ export function Sidebar() {
               <button
                 type="button"
                 onClick={() => toggleGroup(entry.label)}
-                className="flex w-full items-center justify-between rounded-md bg-white/5 px-2.5 py-2 text-[11px] font-bold uppercase tracking-widest text-sidebar-foreground/85 hover:bg-white/10"
+                aria-expanded={open}
+                className="flex w-full items-center justify-between rounded-md px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-sidebar-foreground/60 hover:text-sidebar-foreground/90"
               >
                 {entry.label}
-                <span className={cn("transition-transform", open && "rotate-90")}>›</span>
+                <span aria-hidden className={cn("transition-transform", open && "rotate-90")}>›</span>
               </button>
               {open && (
-                <div className="mt-1 space-y-0.5 border-l border-white/15 pl-3">
+                <div className="mt-0.5 space-y-0.5">
                   {entry.items.map((item) => (
                     <NavItem
                       key={item.to}
@@ -169,8 +192,8 @@ export function Sidebar() {
           );
         })}
       </nav>
-      <div className="flex flex-col gap-1.5 border-t border-white/15 px-[18px] py-4">
-        <span className="text-[10px] uppercase tracking-[0.14em] text-sidebar-foreground/60">
+      <div className="flex flex-col gap-1.5 border-t border-white/10 px-6 py-4">
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-sidebar-foreground/60">
           Crédits d'enrichissement
         </span>
         <span className="text-xs text-sidebar-foreground/70">

@@ -17,15 +17,15 @@ const STATUS_LABELS: Record<ProspectStatus, string> = {
   not_interested: "Pas intéressé",
 };
 
-/** Couleur de badge par statut — regroupée par phase du pipeline. */
+/** Couleur de badge par statut — regroupée par phase du pipeline (corail Closento = prospection en cours). */
 const STATUS_COLORS: Record<ProspectStatus, NonNullable<BadgeProps["variant"]>> = {
   to_enrich: "default",
   enriched_pappers: "default",
   enriched_contact: "default",
   ready: "blue",
-  in_sequence: "blue",
-  replied: "purple",
-  meeting_booked: "purple",
+  in_sequence: "brand",
+  replied: "brand",
+  meeting_booked: "brand",
   qualified: "purple",
   proposal_sent: "yellow",
   won: "green",

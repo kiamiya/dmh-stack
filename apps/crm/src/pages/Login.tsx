@@ -3,7 +3,8 @@ import type { FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { Button } from "../components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
+import { Card, CardContent, CardHeader } from "../components/ui/card";
+import { BrandWordmark } from "../components/Sidebar";
 
 export function LoginPage() {
   const [email, setEmail] = useState("");
@@ -28,10 +29,12 @@ export function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-secondary/40">
+    <div className="flex min-h-screen items-center justify-center bg-background p-4">
       <Card className="w-full max-w-sm">
-        <CardHeader>
-          <CardTitle>DMH CRM</CardTitle>
+        <CardHeader className="border-b-0 pb-2 pt-7">
+          <h1 className="sr-only">Connexion au CRM Closento</h1>
+          <BrandWordmark />
+          <p className="mt-4 text-sm text-muted-foreground">CRM de la régie — connexion de l'équipe</p>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="flex flex-col gap-3">
@@ -52,7 +55,7 @@ export function LoginPage() {
               className="rounded-md border border-border bg-background px-3 py-2 text-sm"
             />
             {error && <p className="text-sm text-destructive">{error}</p>}
-            <Button type="submit" disabled={loading}>
+            <Button type="submit" disabled={loading} className="mt-1">
               {loading ? "Connexion..." : "Se connecter"}
             </Button>
             <Link

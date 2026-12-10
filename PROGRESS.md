@@ -3189,3 +3189,24 @@ Demande de Loïc : permettre aux collègues de créer leur compte depuis l'écra
 **Point de reprise** : 👤 Loïc — test réel d'invitation avec Delphine ; « Mot de passe oublié » avec `lrd@` ; tests en ligne ; S39 (Outlook) ; S38 avec Delphine.
 
 **Précision de Loïc (2026-10-16)** : « Mot de passe oublié » validé en ligne avec `lrd@` (e-mail reçu, lien OK, reconnexion). **L'authentification et ses e-mails passent par Supabase** — ne pas proposer Brevo (ou un autre service tiers) comme serveur d'envoi pour l'authentification. Le test d'invitation de Delphine dira si le service intégré de Supabase suffit pour l'équipe.
+
+## 2026-12-10 — Reprise par William + refonte graphique « DA Closento » (lot 1 : fondations)
+
+**Reprise du projet** : William reprend dmh-stack (copie locale dans `Bureau\Claude Code\dmh-stack`, `master` à jour, `.env.local` fourni par Loïc, `pnpm typecheck`/`pnpm test` verts). Constat Windows : un dépôt cloné sous un chemin très long dépasse la limite des 260 caractères dans `node_modules` (vitest ne démarre plus) — travailler dans un dossier au chemin court.
+
+**Demande de William** : refonte graphique du CRM interne d'après la direction artistique de **Closento** (sa page de présentation « Closento — la régie commerciale pilotée »), maquettes Claude Design d'abord puis code.
+- Maquettes validées par William : artifact Claude Design « Refonte CRM — DA Closento » (Tableau de bord, Prospects liste et kanban), bâties sur les données du mode démo (aucun chiffre inventé).
+- DA : fond papier `#F6F4EF`, encre `#1A1A1A`, corail `#E8603C` (accent de marque), bleu `#2B59C3` (données, liens), Sora (titres) + Inter (texte), cartes arrondies 14 px, boutons en pilule, soulignement corail « tracé main » sous le logo.
+
+**Fait (lot 1, fondations — tout l'écran en profite via les tokens)** :
+- `index.css` : tokens réécrits (clair + sombre, palette sombre reprise de la page Closento) ; nouveaux tokens `--brand`/`--brand-soft`/`--brand-strong` (corail) et `--accent-soft` ; `--radius` 0 → 0.875rem ; décor « blueprint » (repères d'angle) supprimé. Contraste : le corail ne sert qu'en aplat / avec texte encre ; le petit texte corail utilise `--brand-strong`.
+- `tailwind.config.ts` : couleurs `brand.*`, `accent.soft` ; polices Sora/Inter. `index.html` : Google Fonts + titre « Closento CRM ».
+- Composants : `Button` en pilule (+ variante `brand`), `Card` sur fond carte blanc, `Badge` en pilule (+ variante `brand`), `Tabs` en pilules, `Table` aérée, `PageHeader` (surtitre corail foncé, titre plus grand). `BlueprintCorners` ne rend plus rien (prop `blueprint` gardée, sans effet).
+- `Sidebar` : logo texte « Closento » souligné en corail (`BrandWordmark`, réutilisé sur la connexion), sous-titre « CRM de la régie », point corail sur l'entrée active ; « Dashboard » → « Tableau de bord ».
+- `Header` : recherche, client, bascule Force de vente/Portail client, notifications, thème et avatar en pilules/ronds.
+- Tableau de bord : cartes KPI à grands chiffres, commission mise en avant (carte encre). Statuts « En séquence / A répondu / RDV pris » en corail (`lib/status.ts`).
+- `pnpm typecheck` / `pnpm test` racine verts (crm 798), build OK. Vérifié en navigateur (mode démo, clair et sombre) : connexion, tableau de bord, prospects liste et kanban, console sans erreur.
+
+**Décision à confirmer par William** : le CRM s'affiche désormais sous le nom « Closento » (au lieu de « DMH CRM »).
+
+**Point de reprise** : lot 2 de la refonte — passer les autres écrans (fiches contact/entreprise/opportunité, Tâches, Automatisations, Formulaires et rendez-vous, Intégrations, Aide…) au peigne fin pour les restes de l'ancien style (couleurs Tailwind codées en dur `slate-*`/`blue-*`, `font-heading` en capitales, tailles), et le funnel du tableau de bord en barres comme sur la maquette.

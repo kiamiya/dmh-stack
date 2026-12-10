@@ -553,7 +553,7 @@ export function DashboardPage() {
     <div className="space-y-4 p-6">
       <PageHeader
         kicker="Pilotage · vue d'ensemble"
-        title="Dashboard"
+        title="Tableau de bord"
         actions={
           <>
             <DropdownMenu trigger={<Button variant="outline" size="sm">Partager ▾</Button>} align="end">
@@ -693,33 +693,33 @@ export function DashboardPage() {
         )}
       </div>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Card>
-          <CardContent className="p-4">
-            <div className="text-xs text-muted-foreground">Total prospects</div>
-            <div className="text-2xl font-semibold text-foreground">{prospects.length}</div>
+          <CardContent className="flex flex-col gap-1.5 px-6 py-5">
+            <div className="text-sm font-medium text-muted-foreground">Total prospects</div>
+            <div className="font-heading text-4xl font-bold leading-tight text-foreground">{prospects.length}</div>
             {renderTrendBadge(prospectsTrend.diff)}
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4">
-            <div className="text-xs text-muted-foreground">En séquence active</div>
-            <div className="text-2xl font-semibold text-foreground">
+          <CardContent className="flex flex-col gap-1.5 px-6 py-5">
+            <div className="text-sm font-medium text-muted-foreground">En séquence active</div>
+            <div className="font-heading text-4xl font-bold leading-tight text-foreground">
               {prospects.filter((p) => p.status === "in_sequence").length}
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4">
-            <div className="text-xs text-muted-foreground">Deals gagnés</div>
-            <div className="text-2xl font-semibold text-foreground">{wonDeals.length}</div>
+          <CardContent className="flex flex-col gap-1.5 px-6 py-5">
+            <div className="text-sm font-medium text-muted-foreground">Deals gagnés</div>
+            <div className="font-heading text-4xl font-bold leading-tight text-foreground">{wonDeals.length}</div>
             {renderTrendBadge(dealsWonTrend.diff)}
           </CardContent>
         </Card>
-        <Card>
-          <CardContent className="p-4">
-            <div className="text-xs text-muted-foreground">Commission cumulée</div>
-            <div className="text-2xl font-semibold text-foreground">{formatCurrency(totalCommission)}</div>
+        <Card className="border-primary bg-primary text-primary-foreground [&_.text-foreground]:text-primary-foreground [&_.text-muted-foreground]:text-primary-foreground/75">
+          <CardContent className="flex flex-col gap-1.5 px-6 py-5">
+            <div className="text-sm font-medium text-muted-foreground">Commission cumulée</div>
+            <div className="font-heading text-4xl font-bold leading-tight text-foreground">{formatCurrency(totalCommission)}</div>
             {renderTrendBadge(commissionTrend.diff, (n) => formatCurrency(n))}
           </CardContent>
         </Card>

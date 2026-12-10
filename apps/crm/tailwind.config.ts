@@ -26,6 +26,14 @@ export default {
         accent: {
           DEFAULT: "hsl(var(--accent) / <alpha-value>)",
           foreground: "hsl(var(--accent-foreground) / <alpha-value>)",
+          soft: "hsl(var(--accent-soft) / <alpha-value>)",
+        },
+        // Corail de la DA Closento : aplats et soulignés ; `brand-strong` pour le petit texte (contraste).
+        brand: {
+          DEFAULT: "hsl(var(--brand) / <alpha-value>)",
+          foreground: "hsl(var(--brand-foreground) / <alpha-value>)",
+          soft: "hsl(var(--brand-soft) / <alpha-value>)",
+          strong: "hsl(var(--brand-strong) / <alpha-value>)",
         },
         destructive: {
           DEFAULT: "hsl(var(--destructive) / <alpha-value>)",
@@ -54,8 +62,8 @@ export default {
         sm: "calc(var(--radius) - 4px)",
       },
       fontFamily: {
-        heading: ["Barlow Condensed", "system-ui", "sans-serif"],
-        body: ["Barlow", "system-ui", "sans-serif"],
+        heading: ["Sora", "system-ui", "sans-serif"],
+        body: ["Inter", "system-ui", "sans-serif"],
       },
     },
   },

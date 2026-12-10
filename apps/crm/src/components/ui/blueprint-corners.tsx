@@ -1,16 +1,10 @@
 /**
- * Repères d'angle façon "plan technique" (S29, design "Relais") — 4
- * petits traits en L posés aux coins d'un conteneur `position: relative`.
- * Purement décoratif (`aria-hidden`), à poser en premier enfant du
- * conteneur qui porte la classe `blueprint`.
+ * Ancien décor "plan technique" (S29, design "Relais") : 4 repères d'angle.
+ * La direction "Closento" (2026-12-10) n'en a plus — le composant ne rend
+ * rien, et la prop `blueprint` de `Button`/`Card` signale désormais une
+ * mise en avant (voir ces composants). Gardé pour ne pas toucher les
+ * appelants existants.
  */
 export function BlueprintCorners() {
-  return (
-    <>
-      <span aria-hidden className="blueprint-corner blueprint-corner-tl" />
-      <span aria-hidden className="blueprint-corner blueprint-corner-tr" />
-      <span aria-hidden className="blueprint-corner blueprint-corner-bl" />
-      <span aria-hidden className="blueprint-corner blueprint-corner-br" />
-    </>
-  );
+  return null;
 }
