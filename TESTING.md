@@ -12,7 +12,7 @@
 > Toujours ouvert depuis le test précédent : le vrai envoi d'une invitation
 > équipe (création de compte DMH) — voir `PROGRESS.md`, 2026-10-16.
 
-## Statut : 🔄 Fiche entreprise sur les briques communes (refonte « objets ») — à valider par William
+## Statut : ✅ Fiche entreprise sur les briques communes (refonte « objets ») — validée par William le 2026-12-10
 
 Fiche contact à 3 zones : ✅ validée le 2026-12-10.
 

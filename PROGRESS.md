@@ -3243,4 +3243,5 @@ Inventaire de tout `apps/crm/src` : l'ancien style était presque entièrement p
 - **Point de reprise** : passer la fiche entreprise (déjà en 3 colonnes, S38-8/S38-9) puis la fiche opportunité sur les briques communes.
 - **Fiche entreprise passée sur les briques communes** (même jour) : la composition par client (S38-9, `company_layouts`, « Personnaliser la fiche ») est conservée telle quelle — seuls les blocs sont rendus avec `RecordParts` (carte d'identité + actions rapides, « Informations clés » éditable, « Données légales et score » avec pastilles d'origine — champs Pappers sans trace de provenance considérés enrichis par Pappers, historique unifié avec le contact concerné sous chaque événement, associations). `lib/companyTimeline.ts` supprimé : remplacé par `lib/recordTimeline.ts` (option `contactNameByProspectId`), tests repris. Libellés de blocs du dialogue de personnalisation alignés. Mode démo : fiche entreprise ouvrable.
 - `pnpm typecheck` / `pnpm test` racine verts (crm 811 — l'ancien test de chronologie entreprise remplacé), build OK. Vérifié en mode démo.
-- **Point de reprise** : 👤 William valide la fiche entreprise (`TESTING.md`). Ensuite : fiche opportunité sur les briques communes.
+- ✅ **Fiche entreprise validée par William** (2026-12-10).
+- **Point de reprise** : fiche opportunité sur les briques communes.
