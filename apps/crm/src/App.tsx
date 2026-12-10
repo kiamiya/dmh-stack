@@ -1,4 +1,5 @@
 import { Outlet, Route, Routes, useLocation } from "react-router-dom";
+import { TaskQueueBanner, TaskQueueProvider } from "./components/TaskQueue";
 import type { Location } from "react-router-dom";
 import { LoginPage } from "./pages/Login";
 import { ForgotPasswordPage } from "./pages/ForgotPassword";
@@ -68,6 +69,7 @@ function ProtectedLayoutContent() {
           onQueryChange={palette.setQuery}
         />
         <main className="flex-1 overflow-y-auto">
+          <TaskQueueBanner />
           {viewMode === "client_portal" && (
             <div className="flex items-center gap-3 border-b border-accent/30 bg-accent/10 px-6 py-2.5 text-sm">
               <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
@@ -97,7 +99,9 @@ function ProtectedLayout() {
     <ProtectedRoute>
       <ViewModeProvider>
         <SelectedClientProvider>
-          <ProtectedLayoutContent />
+          <TaskQueueProvider>
+            <ProtectedLayoutContent />
+          </TaskQueueProvider>
         </SelectedClientProvider>
       </ViewModeProvider>
     </ProtectedRoute>

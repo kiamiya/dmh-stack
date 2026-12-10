@@ -11,12 +11,12 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from ".
 import { AddTaskDialog } from "../components/AddTaskDialog";
 import { EditTaskDialog } from "../components/EditTaskDialog";
 import { TaskCalendarView } from "../components/TaskCalendarView";
-import { TaskFocusMode } from "../components/TaskFocusMode";
+import { useTaskQueue } from "../components/TaskQueue";
 import { SavedViewTabs } from "../components/SavedViewTabs";
 import { QuickFilterChips } from "../components/QuickFilterChips";
 import { PageHeader } from "../components/ui/page-header";
 import { ALL_TASK_STATUSES, getTaskStatusColor, getTaskStatusLabel } from "../lib/taskStatus";
-import { taskRelatedLink } from "../lib/taskLinks";
+import { LINKED_OBJECT_KIND_LABELS, buildTaskQueue, taskLinkedObjects } from "../lib/taskQueue";
 import { EMPTY_TASK_FILTERS, filterTasks } from "../lib/taskFilters";
 import type { TaskFilters, TaskPreset } from "../lib/taskFilters";
 import {
@@ -73,7 +73,7 @@ export function TasksPage() {
   const [addOpen, setAddOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<TaskRow | null>(null);
   const [view, setView] = useState<"list" | "calendar">("list");
-  const [focusOpen, setFocusOpen] = useState(false);
+  const taskQueue = useTaskQueue();
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [columnVisibility, setColumnVisibility] = useState<Record<string, boolean>>({});
   const [columnsDialogOpen, setColumnsDialogOpen] = useState(false);
@@ -104,6 +104,13 @@ export function TasksPage() {
     return match?.id ?? null;
   }, [savedViews, filters]);
   const activeSavedView = savedViews.find((v) => v.id === activeViewId) ?? null;
+  const activeViewLabel = activeSavedView?.name ?? SYSTEM_TABS.find((t) => t.id === activeSystemTabId)?.label ?? "Vue filtrée";
+
+  /** Clic sur une tâche : ouvre la file de la vue à partir de cette tâche (une tâche terminée s'ouvre en modification). */
+  function openTask(t: TaskRow) {
+    if (t.status === "done") setEditingTask(t);
+    else taskQueue.start(focusQueue, activeViewLabel, t.id);
+  }
 
   const chipCounts = useMemo(
     () => ({
@@ -120,17 +127,7 @@ export function TasksPage() {
   const filteredTasks = useMemo(() => filterTasks(tasks, filters, currentStaffId, now), [tasks, filters, currentStaffId, now]);
 
   /** File "à dépiler" (CR du 11/09/2026) : tâches non terminées de la vue active, échéance la plus proche d'abord (celles sans échéance en dernier). */
-  const focusQueue = useMemo(
-    () =>
-      filteredTasks
-        .filter((t) => t.status !== "done")
-        .sort((a, b) => {
-          if (!a.due_date) return 1;
-          if (!b.due_date) return -1;
-          return a.due_date.localeCompare(b.due_date);
-        }),
-    [filteredTasks],
-  );
+  const focusQueue = useMemo(() => buildTaskQueue(filteredTasks), [filteredTasks]);
 
   const staffLoad = useMemo(
     () =>
@@ -232,8 +229,8 @@ export function TasksPage() {
         title="Tâches"
         actions={
           <>
-            <Button variant="outline" size="sm" onClick={() => setFocusOpen(true)} disabled={focusQueue.length === 0}>
-              Dépiler ({focusQueue.length})
+            <Button size="sm" onClick={() => taskQueue.start(focusQueue, activeViewLabel)} disabled={focusQueue.length === 0}>
+              ▶ Démarrer la file · {focusQueue.length}
             </Button>
             <Button variant="outline" size="sm" onClick={() => setAddOpen(true)}>
               + Tâche
@@ -403,9 +400,19 @@ export function TasksPage() {
             {filteredTasks.map((t) => (
               <TableRow key={t.id}>
                 <TableCell className="font-medium text-foreground">
-                  <button type="button" onClick={() => setEditingTask(t)} className="hover:underline">
-                    {t.title}
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <button type="button" onClick={() => openTask(t)} className="text-left hover:underline" title="Ouvrir la fiche liée avec le bandeau de file">
+                      {t.title}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditingTask(t)}
+                      className="shrink-0 rounded px-1.5 py-0.5 text-xs font-normal text-muted-foreground hover:bg-muted hover:text-foreground"
+                      aria-label={`Modifier la tâche ${t.title}`}
+                    >
+                      Modifier
+                    </button>
+                  </div>
                 </TableCell>
                 {columnVisibility.type !== false && <TableCell>{t.task_type ? TASK_TYPE_LABELS[t.task_type] : "—"}</TableCell>}
                 {columnVisibility.dueDate !== false && (
@@ -420,13 +427,20 @@ export function TasksPage() {
                 {columnVisibility.relatedTo !== false && (
                   <TableCell>
                     {(() => {
-                      const link = taskRelatedLink(t);
-                      return link ? (
-                        <Link to={link.to} className="hover:underline">
-                          {link.label}
-                        </Link>
-                      ) : (
-                        "—"
+                      const [first, ...others] = taskLinkedObjects(t);
+                      if (!first) return <span className="text-muted-foreground">Aucun objet</span>;
+                      return (
+                        <span className="flex items-center gap-2">
+                          <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold">{LINKED_OBJECT_KIND_LABELS[first.kind]}</span>
+                          <Link to={first.to} className="truncate hover:underline">
+                            {first.label}
+                          </Link>
+                          {others.length > 0 && (
+                            <span className="shrink-0 text-xs text-muted-foreground" title={others.map((o) => `${LINKED_OBJECT_KIND_LABELS[o.kind]} · ${o.label}`).join("\n")}>
+                              +{others.length}
+                            </span>
+                          )}
+                        </span>
                       );
                     })()}
                   </TableCell>
@@ -468,13 +482,6 @@ export function TasksPage() {
         task={editingTask}
         onOpenChange={(open) => !open && setEditingTask(null)}
         onUpdated={update}
-      />
-      <TaskFocusMode
-        open={focusOpen}
-        onOpenChange={setFocusOpen}
-        tasks={focusQueue}
-        onComplete={(id) => changeStatus(id, "done")}
-        onReschedule={(id, dueDate) => update(id, { dueDate })}
       />
     </div>
   );

@@ -4,6 +4,13 @@ import { supabase } from "../lib/supabase";
 import { createTask, listTasks, updateTask, updateTaskStatus } from "../services/tasks";
 import type { TaskInsert, TaskRow, TaskUpdate } from "../services/tasks";
 
+const TASKS_CHANGED_EVENT = "dmh:tasks-changed";
+
+/** Prévient les autres listes de tâches affichées qu'une tâche a changé. */
+export function notifyTasksChanged(): void {
+  window.dispatchEvent(new Event(TASKS_CHANGED_EVENT));
+}
+
 export function useTasks() {
   const [tasks, setTasks] = useState<TaskRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -19,6 +26,13 @@ export function useTasks() {
 
   useEffect(() => {
     load();
+  }, [load]);
+
+  // Une tâche modifiée ailleurs (bandeau de file de tâches) : la liste se recharge.
+  useEffect(() => {
+    const onChange = () => void load();
+    window.addEventListener(TASKS_CHANGED_EVENT, onChange);
+    return () => window.removeEventListener(TASKS_CHANGED_EVENT, onChange);
   }, [load]);
 
   async function create(input: TaskInsert): Promise<void> {

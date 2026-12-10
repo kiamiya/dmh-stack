@@ -39,6 +39,67 @@ function findClient(id: string) {
 }
 
 /** Contacts à plat, rattachés à l'entreprise et au client de leur prospect (le mode démo n'a qu'un client). */
+/** Tâches de démo (file de tâches) : échéances relatives au jour courant, liées à des fiches de démo. */
+interface MockTask {
+  id: string;
+  client_id: string;
+  title: string;
+  description: string | null;
+  due_date: string | null;
+  status: string;
+  assigned_to: string | null;
+  contact_id: string | null;
+  company_id: string | null;
+  deal_id: string | null;
+  task_type: string | null;
+  priority: string;
+  origin: string;
+  created_by: string | null;
+}
+
+function demoDay(offset: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() + offset);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+const mockTasks: MockTask[] = [
+  ["Appeler Sophie pour suivre la proposition", "Vérifier qu'elle a lu le devis, lever les objections sur le délai, proposer un rendez-vous.", -1, "contact-2", "company-2", null, "call", "high"],
+  ["Envoyer la proposition révisée", "Intégrer la remise de 5 % validée en interne.", 0, null, "company-1", "deal-1", "email", "high"],
+  ["Valider le mapping Pharow", null, -2, null, null, null, "data", "low"],
+  ["Qualifier le besoin", "Premier appel : budget, calendrier, décideur.", 0, "contact-3", null, null, "call", "normal"],
+  ["Relance LinkedIn", null, 1, "contact-1", "company-1", null, null, "normal"],
+].map(([title, description, offset, contact, company, deal, type, priority], i) => ({
+  id: `task-${i + 1}`,
+  client_id: "client-1",
+  title: title as string,
+  description: description as string | null,
+  due_date: demoDay(offset as number),
+  status: "to_do",
+  assigned_to: "staff-1",
+  contact_id: contact as string | null,
+  company_id: company as string | null,
+  deal_id: deal as string | null,
+  task_type: type as string | null,
+  priority: priority as string,
+  origin: "manual",
+  created_by: null,
+}));
+
+function taskRows() {
+  return mockTasks.map((t) => {
+    const contact = mockContacts.find((c) => c.id === t.contact_id);
+    const company = mockCompanies.find((c) => c.id === t.company_id);
+    const deal = mockDeals.find((d) => d.id === t.deal_id);
+    return {
+      ...t,
+      contacts: contact ? { first_name: contact.first_name, last_name: contact.last_name } : null,
+      companies: company ? { name: company.name } : null,
+      deals: deal ? { company_name: deal.company_name, name: null } : null,
+    };
+  });
+}
+
 function contactRows() {
   return mockContacts.map((c) => {
     const prospect = mockProspects.find((p) => p.contact_id === c.id);
@@ -198,6 +259,8 @@ class MockQuery<T> implements PromiseLike<{ data: T | null; error: { message: st
     if (this.table === "deals") return this.executeDealsSelect();
     if (this.table === "deal_stage_history") return this.asResult(this.applyFilters(dealStageHistoryRows.slice()), "Journal");
     if (this.table === "deal_contacts") return this.asResult(this.applyFilters(dealContactRows()), "Lien");
+    if (this.table === "tasks") return this.asResult(this.applyFilters(taskRows()), "Tâche");
+    if (this.table === "dmh_clients") return this.asResult(mockClients.slice(), "Client");
 
     return { data: this.mode === "list" ? [] : null, error: null };
   }
@@ -208,6 +271,27 @@ class MockQuery<T> implements PromiseLike<{ data: T | null; error: { message: st
       const row: MockInteraction = { id: `interaction-${mockInteractions.length + 1}`, ...payload };
       mockInteractions.unshift(row);
       return { data: row, error: null };
+    }
+    if (this.table === "tasks") {
+      const payload = this.insertPayload as Partial<MockTask>;
+      const row: MockTask = {
+        id: `task-${mockTasks.length + 1}-${Date.now()}`,
+        client_id: payload.client_id ?? "client-1",
+        title: payload.title ?? "",
+        description: payload.description ?? null,
+        due_date: payload.due_date ?? null,
+        status: "to_do",
+        assigned_to: payload.assigned_to ?? null,
+        contact_id: payload.contact_id ?? null,
+        company_id: payload.company_id ?? null,
+        deal_id: payload.deal_id ?? null,
+        task_type: payload.task_type ?? null,
+        priority: payload.priority ?? "normal",
+        origin: "manual",
+        created_by: payload.created_by ?? null,
+      };
+      mockTasks.push(row);
+      return { data: { id: row.id }, error: null };
     }
     return { data: null, error: { message: `insert non supporté pour ${this.table} (mock)` } };
   }
@@ -267,6 +351,10 @@ class MockQuery<T> implements PromiseLike<{ data: T | null; error: { message: st
         }
         Object.assign(prospect, patch);
       }
+    }
+    if (this.table === "tasks") {
+      const task = mockTasks.find((t) => t.id === id);
+      if (task && this.updatePatch) Object.assign(task, this.updatePatch);
     }
     if (this.table === "messages_generated") {
       const message = mockMessages.find((m) => m.id === id);

@@ -9,7 +9,7 @@ import { useOpportunities } from "../hooks/useOpportunities";
 import { useStaffMembers } from "../hooks/useStaffMembers";
 import { useSession } from "../lib/useSession";
 import { validateTaskForm } from "../lib/taskForm";
-import { getDealDisplayName } from "../lib/deals";
+import { LinkedObjectPicker } from "./LinkedObjectPicker";
 import { useToast } from "./ui/toast";
 import type { TaskInsert } from "../services/tasks";
 import type { TaskPriority, TaskType } from "@dmh/types";
@@ -247,58 +247,19 @@ export function AddTaskDialog({ open, onOpenChange, onCreated, defaults }: AddTa
             </div>
           </div>
           <div>
-            <label className="mb-1 block text-sm text-muted-foreground" htmlFor="task-contact">
-              Contact lié (optionnel)
+            <label className="mb-1 block text-sm text-muted-foreground" htmlFor="task-linked">
+              Lié à (optionnel)
             </label>
-            <select
-              id="task-contact"
-              value={contactId}
-              onChange={(e) => setContactId(e.target.value)}
-              className="w-full rounded-md border border-border px-3 py-2 text-sm"
-            >
-              <option value="">Aucun</option>
-              {contacts.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.first_name} {c.last_name}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className="mb-1 block text-sm text-muted-foreground" htmlFor="task-company">
-              Entreprise liée (optionnel)
-            </label>
-            <select
-              id="task-company"
-              value={companyId}
-              onChange={(e) => setCompanyId(e.target.value)}
-              className="w-full rounded-md border border-border px-3 py-2 text-sm"
-            >
-              <option value="">Aucune</option>
-              {companies.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className="mb-1 block text-sm text-muted-foreground" htmlFor="task-deal">
-              Opportunité liée (optionnel)
-            </label>
-            <select
-              id="task-deal"
-              value={dealId}
-              onChange={(e) => setDealId(e.target.value)}
-              className="w-full rounded-md border border-border px-3 py-2 text-sm"
-            >
-              <option value="">Aucune</option>
-              {deals.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {getDealDisplayName(d)}
-                </option>
-              ))}
-            </select>
+            <LinkedObjectPicker
+              id="task-linked"
+              value={{ contactId, companyId, dealId }}
+              onChange={(next) => {
+                setContactId(next.contactId);
+                setCompanyId(next.companyId);
+                setDealId(next.dealId);
+              }}
+              sources={{ contacts, companies, deals }}
+            />
           </div>
           {error && <p className="text-sm text-destructive">{error}</p>}
         </DialogContent>
