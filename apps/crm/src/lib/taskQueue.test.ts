@@ -8,7 +8,7 @@ import {
   dueLabel,
   parseTaskQueueState,
   rescheduleDate,
-  searchLinkableObjects,
+  linkableOptions,
   taskLinkedObjects,
   taskQueueTarget,
 } from "./taskQueue";
@@ -99,29 +99,35 @@ describe("rescheduleDate", () => {
   });
 });
 
-describe("searchLinkableObjects", () => {
+describe("linkableOptions", () => {
   const sources = {
     contacts: [
-      { id: "c1", first_name: "Sophie", last_name: "Lambert", companies: { name: "Atelier Ferronnerie" } },
       { id: "c2", first_name: "Marc", last_name: "Petit", companies: { name: "Groupe Techno Soudure" } },
+      { id: "c1", first_name: "Jean", last_name: "Reblochon", companies: null },
     ],
     companies: [
       { id: "co1", name: "Groupe Techno Soudure", city: "Lyon" },
       { id: "co2", name: "Électricité Petit", city: null },
     ],
-    deals: [{ id: "d1", name: null, company_name: "Groupe Techno Soudure" }],
+    deals: [
+      { id: "d1", name: null, company_name: "Groupe Techno Soudure" },
+      { id: "d2", name: "Accompagnement", company_name: "Atelier" },
+    ],
   };
 
-  it("cherche dans les trois types, accents et casse ignorés", () => {
-    const r = searchLinkableObjects("techno", sources);
-    expect(r.company.map((x) => x.id)).toEqual(["co1"]);
-    expect(r.contact.map((x) => x.id)).toEqual(["c2"]);
-    expect(r.deal.map((x) => [x.id, x.label])).toEqual([["d1", "Groupe Techno Soudure"]]);
-    expect(searchLinkableObjects("electricite", sources).company.map((x) => x.id)).toEqual(["co2"]);
+  it("contacts triés par nom, avec leur entreprise", () => {
+    expect(linkableOptions("contact", sources)).toEqual([
+      { value: "c1", label: "Jean Reblochon" },
+      { value: "c2", label: "Marc Petit — Groupe Techno Soudure" },
+    ]);
   });
 
-  it("saisie vide : premiers éléments, limités par type", () => {
-    expect(searchLinkableObjects("", sources, 1).contact).toHaveLength(1);
+  it("entreprises avec la ville, tri sans tenir compte des accents", () => {
+    expect(linkableOptions("company", sources).map((o) => o.label)).toEqual(["Électricité Petit", "Groupe Techno Soudure — Lyon"]);
+  });
+
+  it("opportunités : pas de complément quand le nom est déjà celui de l'entreprise", () => {
+    expect(linkableOptions("deal", sources).map((o) => o.label)).toEqual(["Accompagnement — Atelier", "Groupe Techno Soudure"]);
   });
 });
 

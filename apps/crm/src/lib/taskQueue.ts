@@ -113,37 +113,23 @@ export interface LinkableSources {
   deals: Array<{ id: string; name: string | null; company_name: string }>;
 }
 
-export interface LinkableResult {
-  kind: LinkedObjectKind;
-  id: string;
-  label: string;
-  hint: string | null;
-}
+/** Ordre des types dans le premier menu du champ « Lié à ». */
+export const LINKABLE_KINDS: LinkedObjectKind[] = ["contact", "company", "deal"];
 
-const normalize = (s: string) =>
-  s
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .toLowerCase();
-
-/** Recherche du champ « Lié à » : contacts, entreprises et opportunités dont le libellé contient la saisie (accents ignorés). */
-export function searchLinkableObjects(query: string, sources: LinkableSources, limitPerKind = 5): Record<LinkedObjectKind, LinkableResult[]> {
-  const q = normalize(query.trim());
-  const match = (...texts: Array<string | null | undefined>) => !q || texts.some((t) => t && normalize(t).includes(q));
-  return {
-    contact: sources.contacts
-      .filter((c) => match(`${c.first_name} ${c.last_name}`, c.companies?.name))
-      .slice(0, limitPerKind)
-      .map((c) => ({ kind: "contact", id: c.id, label: `${c.first_name} ${c.last_name}`, hint: c.companies?.name ?? null })),
-    company: sources.companies
-      .filter((c) => match(c.name))
-      .slice(0, limitPerKind)
-      .map((c) => ({ kind: "company", id: c.id, label: c.name, hint: c.city ?? null })),
-    deal: sources.deals
-      .filter((d) => match(getDealDisplayName(d), d.company_name))
-      .slice(0, limitPerKind)
-      .map((d) => ({ kind: "deal", id: d.id, label: getDealDisplayName(d), hint: d.company_name })),
-  };
+/**
+ * Second menu du champ « Lié à » : les fiches du type choisi, triées par nom,
+ * avec un complément (entreprise du contact, ville, entreprise de
+ * l'opportunité) dans le libellé pour distinguer les homonymes.
+ */
+export function linkableOptions(kind: LinkedObjectKind, sources: LinkableSources): Array<{ value: string; label: string }> {
+  const withHint = (label: string, hint: string | null | undefined) => (hint && hint !== label ? `${label} — ${hint}` : label);
+  const rows =
+    kind === "contact"
+      ? sources.contacts.map((c) => ({ value: c.id, label: withHint(`${c.first_name} ${c.last_name}`, c.companies?.name) }))
+      : kind === "company"
+        ? sources.companies.map((c) => ({ value: c.id, label: withHint(c.name, c.city) }))
+        : sources.deals.map((d) => ({ value: d.id, label: withHint(getDealDisplayName(d), d.company_name) }));
+  return rows.sort((a, b) => a.label.localeCompare(b.label, "fr", { sensitivity: "base" }));
 }
 
 /** État de la file conservé pendant la session (sessionStorage) : la file survit à un rechargement de page. */
