@@ -32,7 +32,7 @@ export interface AddTaskDialogProps {
   onOpenChange: (open: boolean) => void;
   onCreated: (input: TaskInsert) => Promise<void>;
   /** Pré-remplissage à l'ouverture (action rapide "Tâche" d'une fiche, S38-8). */
-  defaults?: { clientId?: string; companyId?: string; contactId?: string; taskType?: TaskType };
+  defaults?: { clientId?: string; companyId?: string; contactId?: string; dealId?: string; taskType?: TaskType };
 }
 
 export function AddTaskDialog({ open, onOpenChange, onCreated, defaults }: AddTaskDialogProps) {
@@ -62,6 +62,7 @@ export function AddTaskDialog({ open, onOpenChange, onCreated, defaults }: AddTa
     if (defaults.clientId) setClientId(defaults.clientId);
     if (defaults.companyId) setCompanyId(defaults.companyId);
     if (defaults.contactId) setContactId(defaults.contactId);
+    if (defaults.dealId) setDealId(defaults.dealId);
     if (defaults.taskType) setTaskType(defaults.taskType);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);

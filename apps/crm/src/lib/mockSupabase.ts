@@ -66,6 +66,46 @@ function companyRows() {
     updated_at: null,
   }));
 }
+/** Fiche opportunité en mode démo : opportunités complétées (entreprise et contact retrouvés par le nom). */
+function dealRows() {
+  return mockDeals.map((d) => {
+    const company = mockCompanies.find((c) => c.name === d.company_name) ?? null;
+    const prospect = company ? mockProspects.find((p) => p.company_id === company.id) : undefined;
+    const contact = prospect ? findContact(prospect.contact_id) : null;
+    const closedAt = d.signed_at ?? "2026-08-01";
+    const createdAt = new Date(new Date(closedAt).getTime() - 30 * 86_400_000).toISOString();
+    return {
+      ...d,
+      client_id: mockClients[0]!.id,
+      name: null,
+      contact_id: contact?.id ?? null,
+      company_id: company?.id ?? null,
+      pipeline_id: null,
+      stage_id: null,
+      probability: d.status === "won" ? 100 : d.status === "lost" ? 0 : null,
+      expected_close_date: d.signed_at,
+      created_at: createdAt,
+      updated_at: `${closedAt}T09:00:00.000Z`,
+      contact_list_id: null,
+      company_list_id: null,
+      assigned_to: "staff-1",
+      contacts: contact ? { first_name: contact.first_name, last_name: contact.last_name } : null,
+      companies: company ? { name: company.name } : null,
+    };
+  });
+}
+function dealContactRows() {
+  return dealRows()
+    .filter((d) => d.contact_id)
+    .map((d) => ({
+      id: `dc-${d.id}`,
+      deal_id: d.id,
+      contact_id: d.contact_id,
+      is_primary: true,
+      role: null,
+      contacts: d.contacts ? { id: d.contact_id, ...d.contacts } : null,
+    }));
+}
 function contactCompanyRows() {
   return mockProspects.map((p) => {
     const company = findCompany(p.company_id);
@@ -150,6 +190,7 @@ class MockQuery<T> implements PromiseLike<{ data: T | null; error: { message: st
     if (this.table === "companies") return this.asResult(this.applyFilters(companyRows()), "Entreprise");
     if (this.table === "contact_companies") return this.asResult(this.applyFilters(contactCompanyRows()), "Relation");
     if (this.table === "deals") return this.executeDealsSelect();
+    if (this.table === "deal_contacts") return this.asResult(this.applyFilters(dealContactRows()), "Lien");
 
     return { data: this.mode === "list" ? [] : null, error: null };
   }
@@ -191,8 +232,8 @@ class MockQuery<T> implements PromiseLike<{ data: T | null; error: { message: st
   }
 
   private executeDealsSelect() {
-    const rows = mockDeals.slice().sort((a, b) => (b.signed_at ?? "").localeCompare(a.signed_at ?? ""));
-    return { data: rows, error: null };
+    const rows = this.applyFilters(dealRows()).sort((a, b) => (b.signed_at ?? "").localeCompare(a.signed_at ?? ""));
+    return this.asResult(rows, "Opportunité");
   }
 
   private executeUpdate(): { data: unknown; error: { message: string } | null } {

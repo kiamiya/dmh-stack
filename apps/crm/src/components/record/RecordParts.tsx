@@ -268,12 +268,15 @@ export function AssociationCard({
   action,
   children,
   emptyText,
+  footer,
 }: {
   title: string;
   count: number;
   action?: ReactNode;
   children?: ReactNode;
   emptyText: string;
+  /** Contrôles affichés sous la liste, même vide (ex. lier un objet existant). */
+  footer?: ReactNode;
 }) {
   return (
     <div className="rounded-[var(--radius)] border border-border bg-card p-5">
@@ -284,6 +287,7 @@ export function AssociationCard({
         {action}
       </div>
       <div className="mt-3 flex flex-col gap-2">{count === 0 ? <p className="text-sm text-muted-foreground">{emptyText}</p> : children}</div>
+      {footer && <div className="mt-3 space-y-2 border-t border-border pt-3">{footer}</div>}
     </div>
   );
 }
