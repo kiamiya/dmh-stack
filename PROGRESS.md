@@ -3255,4 +3255,5 @@ Inventaire de tout `apps/crm/src` : l'ancien style était presque entièrement p
 - ✅ **Accès aux fiches depuis Prospects validé par William** (2026-12-10).
 - **Tableau de bord et recherche rapide alignés** (même jour, demande de William) : `prospectRecordLink` accepte une préférence `company` (repli contact, puis panneau). Tableau de bord (top scores, activité, stagnants — libellés = entreprise) → fiche entreprise ; recherche rapide › prospect → « Voir la fiche contact » / « Voir la fiche entreprise ». Plus aucun lien vers l'ancien panneau hors prospect sans rattachement. crm 830 tests.
 - ✅ **Tableau de bord et recherche rapide validés par William** (2026-12-10).
-- **Point de reprise** : refonte « objets » du CRM terminée — toutes les entrées mènent aux fiches à 3 zones. Suite de la transformation en ERP à définir avec William.
+- **Menu latéral par objets** (demande de William) : « Prospects » remplacé par **Contacts** (`/`) et **Entreprises** (`/?view=companies`), compteurs contacts/entreprises. Surbrillance par objet, y compris sur les fiches (`lib/sidebarNav.ts` `isNavItemActive`, testé). L'écran unifié suit le paramètre `view` quand le menu change d'onglet sans démontage. crm 833 tests.
+- **Point de reprise** : 👤 William valide le menu (`TESTING.md`).

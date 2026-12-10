@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { cn } from "../lib/cn";
 import { useSidebarCounts } from "../hooks/useSidebarCounts";
+import { isNavItemActive } from "../lib/sidebarNav";
 
 interface NavLink {
   to: string;
@@ -25,6 +26,10 @@ function isGroup(entry: NavEntry): entry is NavGroup {
  * le mockup n'a pas (Entreprises/Opportunités/Tâches en plus des
  * Contacts/Pipeline) : tous rejoignent "Prospection", le groupe le plus
  * proche en esprit. Ajustable si Loïc préfère un autre découpage.
+ *
+ * Refonte « objets » (2026-12-10) : l'entrée « Prospects » devient
+ * « Contacts » + « Entreprises » (les deux onglets de l'écran unifié), pour
+ * nommer les objets dont on ouvre les fiches à 3 zones.
  */
 const NAV_ENTRIES: NavEntry[] = [
   {
@@ -37,7 +42,8 @@ const NAV_ENTRIES: NavEntry[] = [
   {
     label: "Prospection",
     items: [
-      { to: "/", label: "Prospects" },
+      { to: "/", label: "Contacts" },
+      { to: "/?view=companies", label: "Entreprises" },
       { to: "/opportunities", label: "Opportunités" },
       { to: "/tasks", label: "Tâches" },
       { to: "/lists", label: "Segments" },
@@ -63,8 +69,8 @@ const NAV_ENTRIES: NavEntry[] = [
   },
 ];
 
-function findActiveGroup(pathname: string): NavGroup | undefined {
-  return NAV_ENTRIES.find((e): e is NavGroup => isGroup(e) && e.items.some((i) => i.to === pathname));
+function findActiveGroup(pathname: string, search: string): NavGroup | undefined {
+  return NAV_ENTRIES.find((e): e is NavGroup => isGroup(e) && e.items.some((i) => isNavItemActive(i.to, pathname, search)));
 }
 
 function NavItem({
@@ -124,9 +130,8 @@ export function Sidebar() {
   const location = useLocation();
   const counts = useSidebarCounts();
   const badgeByPath: Record<string, string | number | null> = {
-    "/": counts.prospects,
-    "/contacts": counts.contacts,
-    "/companies": counts.companies,
+    "/": counts.contacts,
+    "/?view=companies": counts.companies,
     "/opportunities": counts.opportunities,
     "/tasks": counts.tasks,
     "/lists": counts.lists,
@@ -134,16 +139,16 @@ export function Sidebar() {
   };
   const [openGroups, setOpenGroups] = useState<Set<string>>(() => {
     const initial = new Set<string>();
-    const active = findActiveGroup(location.pathname);
+    const active = findActiveGroup(location.pathname, location.search);
     if (active) initial.add(active.label);
     return initial;
   });
 
   useEffect(() => {
-    const active = findActiveGroup(location.pathname);
+    const active = findActiveGroup(location.pathname, location.search);
     if (!active) return;
     setOpenGroups((prev) => (prev.has(active.label) ? prev : new Set(prev).add(active.label)));
-  }, [location.pathname]);
+  }, [location.pathname, location.search]);
 
   function toggleGroup(label: string) {
     setOpenGroups((prev) => {
@@ -182,7 +187,7 @@ export function Sidebar() {
                       key={item.to}
                       to={item.to}
                       label={item.label}
-                      active={location.pathname === item.to}
+                      active={isNavItemActive(item.to, location.pathname, location.search)}
                       badge={badgeByPath[item.to] ?? null}
                     />
                   ))}

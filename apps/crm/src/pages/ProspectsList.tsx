@@ -189,6 +189,16 @@ export function ProspectsListPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clientId]);
 
+  /**
+   * Refonte « objets » : le menu latéral ouvre directement l'onglet Contacts (`/`) ou Entreprises
+   * (`/?view=companies`) — on suit donc le paramètre `view` quand il change sans démontage de la page.
+   */
+  const urlView = searchParams.get("view");
+  useEffect(() => {
+    if (urlView === "companies") setEntityView("companies");
+    else setEntityView((current) => (current === "companies" ? "contacts" : current));
+  }, [urlView]);
+
   /** Partage de lien de vue (CR du 11/09/2026) : filtres + bascule d'entité/affichage toujours reflétés dans l'URL. */
   useEffect(() => {
     const params = filtersToSearchParams(filters);

@@ -12,27 +12,28 @@
 > Toujours ouvert depuis le test précédent : le vrai envoi d'une invitation
 > équipe (création de compte DMH) — voir `PROGRESS.md`, 2026-10-16.
 
-## Statut : ✅ Tableau de bord et recherche rapide ouvrent les fiches à 3 zones — validé par William le 2026-12-10
+## Statut : 🔄 Menu latéral par objets (Contacts, Entreprises) — à valider par William
 
-Accès aux fiches depuis la liste Prospects : ✅ validé le 2026-12-10.
+Tableau de bord et recherche rapide : ✅ validés le 2026-12-10.
 
-Vérifié par Claude en mode démo : onglets « Scores & Deals » et « Activité »
-du tableau de bord → fiche entreprise ; recherche rapide › un prospect →
-« Voir la fiche contact » / « Voir la fiche entreprise ». Plus aucun lien de
-l'application ne mène à l'ancien panneau prospect (sauf prospect sans contact
-ni entreprise).
+Changement : dans « Prospection », l'entrée « Prospects » est remplacée par
+**Contacts** et **Entreprises**, qui ouvrent l'onglet correspondant de l'écran
+unifié. L'entrée reste en surbrillance sur les fiches de son objet (fiche
+contact → Contacts, fiche entreprise → Entreprises, fiche opportunité →
+Opportunités). Vérifié par Claude en mode démo.
 
 ### Étapes (port 5173, vraie base)
 
-1. Tableau de bord › onglet « Scores & Deals » › cliquer sur une entreprise
-   du top prospects → fiche entreprise à 3 zones.
-2. Onglet « Activité » › cliquer sur une entreprise → fiche entreprise.
-3. Prospects stagnants (s'il y en a) → fiche entreprise.
-4. Recherche rapide (en haut) › taper un nom › choisir le résultat dans
-   « Prospects » › « Voir la fiche contact » puis, en recommençant, « Voir la
-   fiche entreprise ».
+1. Menu › Contacts → liste, onglet Contacts ; Contacts en surbrillance.
+2. Menu › Entreprises → même écran, onglet Entreprises ; Entreprises en
+   surbrillance.
+3. Ouvrir une fiche contact, puis une fiche entreprise, puis une opportunité :
+   l'entrée correspondante reste en surbrillance.
+4. Les compteurs à droite des entrées correspondent au nombre de contacts et
+   d'entreprises.
 
 | Point | Attendu | Constaté |
 |---|---|---|
-| Tableau de bord | Fiche entreprise à 3 zones | |
-| Recherche rapide | Fiche contact ou entreprise au choix | |
+| Contacts / Entreprises | Bon onglet ouvert | |
+| Surbrillance | Suit l'objet de la fiche ouverte | |
+| Compteurs | Cohérents avec les listes | |
